@@ -99,14 +99,14 @@ def measure_file(path):
     except (OSError, UnicodeDecodeError):
         return None
     loc = 0
-    complexity = 0
+    width = 0
     for line in text.splitlines():
         if not line.strip():
             continue
         loc += 1
         indent = line[: len(line) - len(line.lstrip(" \t"))]
-        complexity += (indent.count(" ") + indent.count("\t") * 4) // 4
-    return loc, complexity
+        width += indent.count(" ") + indent.count("\t") * 4
+    return loc, width // 4
 
 
 def collect_hotspots(repo, commits, tracked):
@@ -131,15 +131,17 @@ def collect_hotspots(repo, commits, tracked):
     return rows
 
 
-def collect_coupling(commits, commit_counts, max_files, min_shared):
+def collect_coupling(commits, known_files, max_files, min_shared):
     shared = Counter()
+    commit_counts = Counter()
     bulk = 0
     for commit in commits:
         names = sorted({path for path, added, _d in commit["files"]
-                        if path in commit_counts and added != "-"})
+                        if path in known_files and added != "-"})
         if len(commit["files"]) > max_files:
             bulk += 1
             continue
+        commit_counts.update(names)
         shared.update(itertools.combinations(names, 2))
     rows = []
     for (first, second), count in shared.items():
@@ -155,8 +157,8 @@ def collect_coupling(commits, commit_counts, max_files, min_shared):
 def run_hotspots(args):
     commits = read_history(args.repo, args.since, args.exclude)
     hotspots = collect_hotspots(args.repo, commits, tracked_files(args.repo))
-    counts = {row["file"]: row["commits"] for row in hotspots}
-    coupling, bulk = collect_coupling(commits, counts, args.max_files, args.min_shared)
+    known_files = {row["file"] for row in hotspots}
+    coupling, bulk = collect_coupling(commits, known_files, args.max_files, args.min_shared)
     return {"command": "hotspots", "since": args.since, "exclude": args.exclude,
             "commits": len(commits), "bulk_skipped": bulk, "hotspots": hotspots[: args.top],
             "coupling": coupling[: args.top]}

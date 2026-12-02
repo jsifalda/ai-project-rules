@@ -99,6 +99,12 @@ class HotspotTests(unittest.TestCase):
         self.assertEqual((nested_row["added"], nested_row["deleted"]), (6, 0))
         self.assertEqual(data["hotspots"][1]["score"], 0)
 
+    def test_two_space_indent_counts(self):
+        self.repo.write("two.js", "x\n  y\n  z\n")
+        self.repo.commit("add", days=2)
+        row = self.hotspots()["hotspots"][0]
+        self.assertEqual((row["file"], row["complexity"], row["score"]), ("two.js", 1, 1))
+
     def test_deleted_file_excluded(self):
         self.repo.write("gone.py", "x = 1\n")
         self.repo.write("kept.py", "x = 1\n")
@@ -273,6 +279,19 @@ class HotspotTests(unittest.TestCase):
         self.assertEqual(data["coupling"], [])
         self.assertEqual(data["bulk_skipped"], 3)
         self.assertEqual(len(self.hotspots()["coupling"]), 3)
+
+    def test_bulk_commit_left_out_of_degree(self):
+        for n in range(4):
+            self.repo.write("a.py", f"a = {n}\n")
+            self.repo.write("b.py", f"b = {n}\n")
+            if n == 0:
+                self.repo.write("c.py", "c = 0\n")
+            self.repo.commit(f"pair {n}", days=10 - n)
+        data = self.hotspots("--max-files", "2", "--min-shared", "1")
+        self.assertEqual(data["bulk_skipped"], 1)
+        pair = data["coupling"][0]
+        self.assertEqual((pair["file_a"], pair["file_b"]), ("a.py", "b.py"))
+        self.assertEqual((pair["shared"], pair["degree"]), (3, 100.0))
 
     def test_old_commit_outside_window(self):
         self.repo.write("a.py", "a = 1\n")

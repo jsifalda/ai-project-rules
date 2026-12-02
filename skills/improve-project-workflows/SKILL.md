@@ -81,7 +81,7 @@ python3 "<this skill's base directory>/scripts/git_signals.py" pain --repo "<tar
     gh api "repos/<owner>/<repo>/pulls/<number>/comments" --paginate --jq '.[].body'
     ```
 
-  - GitLab remote and working `glab`: read the MR notes, with the same window and cap.
+  - GitLab remote and working `glab`: read the MR notes, with the same window and cap. The list command does not filter by date. Read the merge date of each MR, and skip each MR merged before the window start `<YYYY-MM-DD>`.
 
     ```bash
     glab mr list -R <owner>/<repo> --merged --per-page 100

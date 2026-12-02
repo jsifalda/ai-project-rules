@@ -113,11 +113,13 @@ Changed functionality → update its tests. New functionality → write tests.
 **Phase 4: End to end.** Before you report any task done, run its changed behavior once, end to end, as its user would.
 
 - Fix each defect the run finds that no ask-first rule gates. Flag the rest.
-- Apply it to every task with an observable outcome: code, config, a script, a skill, a rule, a workflow.
-- Read-only work is exempt.
+- Apply it to every task with an observable outcome: code, config, a script, a skill, a rule, a workflow. Read-only work is exempt.
 - Pick the domain's own check: a command, the test suite, a browser, a phone simulator.
+- A change alters a rendered UI and a safe local render with fixture data exists → also screenshot each changed view, resized to desktop and to mobile width when it is responsive.
+- Save them to `$(git rev-parse --git-path ui-screenshots)/`, or the scratchpad outside a git repo. Before the first screenshot of a task, move files already there into its `stale/` folder.
+- Screenshots never block done.
 - Run only safe checks: local, sandbox, dry-run, or a read-only production probe that returns no user data and changes no state.
 - Never touch real user data, send a message, write to an external service, or run a destructive, paid or other production action.
 - Check a skill, rule or instruction file with a fresh agent on a sample request within these safe checks.
 - Only an unsafe check exists → do not run it. Report `e2e: n/a (unsafe, <what stays unverified>)` and hand the user the exact command.
-- Report one line: `e2e: <check> → <observed result>`, or `e2e: n/a (<reason>, <what stays unverified>)`.
+- Report one line: `e2e: <check> → <observed result>`, or `e2e: n/a (<reason>, <what stays unverified>)`. Add a `screenshots:` line with each path when you took any.

@@ -2,7 +2,7 @@
 name: ship-pr
 description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry points are the literal slash command `/ship-pr`, or the ship step of a skill declaring `ship-pr` as a dependency. Phrasing like \"ship this\" or any paraphrase is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Ships a dirty tree or a branch ahead of default to an open, self-assigned PR (GitHub) or MR (GitLab), deriving names from repo conventions. Do NOT use to only commit, edit PRs, force-push, or tag."
 metadata:
-  version: "2.6"
+  version: "2.7"
 ---
 
 # Ship PR
@@ -196,6 +196,20 @@ for T in .github/PULL_REQUEST_TEMPLATE.md .github/pull_request_template.md .gitl
   fi
 done
 
+# Top level only: shipped/ holds images an earlier ship embedded, stale/ holds images set aside
+# as not part of this change. No image prints no section.
+SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
+case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
+SHOT_HDR=""
+for F in "$SHOT_DIR"/*; do
+  [ -f "$F" ] || continue
+  case "${F##*/}" in
+    *.[pP][nN][gG]|*.[jJ][pP][gG]|*.[jJ][pP][eE][gG]|*.[gG][iI][fF]|*.[wW][eE][bB][pP])
+      [ -n "$SHOT_HDR" ] || { echo "--- screenshots ---"; SHOT_HDR=1; }
+      printf '%s\n' "$F" ;;
+  esac
+done
+
 exit 0   # every real abort above exited 1 already — never leak a stray status
 ```
 
@@ -210,6 +224,7 @@ Read the result like this:
 - `--- conventions ---` and `--- pr template ---` carry the repo's own rules. These files often
   state explicit branch, commit, and PR rules. Honor them when present — they beat every default below.
 - If a PR/MR template printed, the template **is** the body. Fill it in instead of the default `## Summary`.
+- `--- screenshots ---` lists, by absolute path, the UI screenshots a verification rule saved for this change in `$(git rev-parse --git-path ui-screenshots)/`. It prints only when that directory holds a png, jpg, jpeg, gif or webp file at its top level. The `shipped/` and `stale/` subfolders are ignored. When it printed, Phase 3b uploads those images and appends a `## Screenshots` section to the body of a new PR/MR (the fork fallback and an already-open PR/MR skip it with a `WARN:` line), and Phase 4 reports how many it embedded. When it did not print, Phase 3b and Phase 4 skip every screenshot step: no `screenshots=` line and no report line.
 
 Infer style from the log and branch sections. Look for these patterns:
 
@@ -276,6 +291,10 @@ Decide:
   ```
 
   Add a `## Test plan` section ONLY if the user explicitly asks for one. Not by default.
+
+  Never write a `## Screenshots` section yourself. When Phase 1 printed `--- screenshots ---`, the Phase 3b block appends it as the last section, after every section of a repo template, with only the images that uploaded. Write the rest of the body as usual. No screenshots → no section.
+
+  When Phase 1 printed `--- screenshots ---`, compare the list with the screenshots this session saved for this change (its `screenshots:` report line). Move each listed image that does not belong to this change into the `stale/` subfolder of that directory before Phase 3b (`command mkdir -p -- <dir>/stale && command mv -f -- <image> <dir>/stale/`). A run with no such knowledge (a fresh session) keeps the list as is.
 - **Assignee** — the new PR/MR is self-assigned to the authenticated CLI user (you). On both providers this is a dedicated post-create step; the result is read back and reported, never fired blind. Best-effort, never blocks the ship, never fails silently — see Phase 3b.
 
 ## Phase 3 — Execute
@@ -438,13 +457,80 @@ Rules for these blocks:
 
 Run the block for the detected provider. Each one echoes the values Phase 4 reports, so Phase 4 makes no further calls.
 
+**Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
+
+- No image in the directory → the step does nothing and prints nothing. It makes no network call.
+- A name with a character outside `A-Z a-z 0-9 . _ -` (a space, a tab, a newline), a symlink, or a file over 10 MB is skipped with a `WARN:` line.
+- GitHub: the block writes the images as blobs, builds an orphan commit that holds only them (`git hash-object -w`, `git mktree`, `git commit-tree`), and pushes it to `refs/ui-screenshots/<branch>/<sha>` on `origin`. The index, the working tree and the PR branch never change. That ref is not a branch, and the sha in its name makes it new on every run, so the push never needs `--force`. Each link is `https://<host>/<owner>/<repo>/blob/<sha>/<file>?raw=true`. Screenshot refs stay on `origin`, visible only to users who can read the repo. The skill never deletes them.
+- GitLab: the block uploads each image with `glab api --method POST projects/:id/uploads --form "file=@<path>"` and embeds the `markdown` field of the reply. `--form` sends a multipart upload. `-F` would send the file as a text field, which the endpoint rejects with HTTP 400. Never mix `--form` with `-f`, `-F` or `--input`. An older glab without `--form` fails that upload with a `WARN:` line.
+- The section goes last in the body, after every repo-template section.
+- An already-open PR/MR keeps its own body. When the directory holds an image, the block first looks for an open PR/MR for the branch (`gh pr list`, `glab mr list`). When it finds one, it uploads and pushes nothing and prints one `WARN:` line. A PR/MR that opens after that check, or one a glab without `mr list -F json` cannot list, gets the same `WARN:` line after the create. Its images are then already uploaded or pushed, but no body links them.
+- After the URL is known, the block moves each embedded image to `ui-screenshots/shipped/<pr-or-mr-number>/`, so the next ship does not embed it again. Skipped and failed images stay in place.
+- The block echoes `screenshots=<n embedded>` only when the directory held an image.
+
 **GitHub:**
 
 ```bash
+setopt NULL_GLOB 2>/dev/null || :   # zsh aborts the block on an unmatched glob, as in Phase 1
 set -e
 DEFAULT_BRANCH="<default-branch>"
 ORIGIN_SLUG="<origin-slug>"   # from Phase 1 `origin_slug=`
 BRANCH=$(git rev-parse --abbrev-ref HEAD)   # read, never pasted: a branch name can hold $(...)
+
+SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
+case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
+SHOT_N=0; SHOT_IMG=(); SHOT_OK=(); SHOT_SECTION=""; TREE_IN=""; OPEN_PR=""
+TAB=$(printf '\t')
+NL='
+'
+for F in "$SHOT_DIR"/*; do
+  [ -f "$F" ] || continue
+  case "${F##*/}" in *.[pP][nN][gG]|*.[jJ][pP][gG]|*.[jJ][pP][eE][gG]|*.[gG][iI][fF]|*.[wW][eE][bB][pP]) SHOT_IMG+=("$F") ;; esac
+done
+SHOT_TOTAL=${#SHOT_IMG[@]}
+# Checked before the push: an open PR keeps its own body, so a pushed ref would publish unused images.
+if [ "$SHOT_TOTAL" -gt 0 ]; then
+  OPEN_PR=$(gh pr list --repo "$ORIGIN_SLUG" --head "$BRANCH" --base "$DEFAULT_BRANCH" \
+              --state open \
+              --json url,isCrossRepository -q 'map(select(.isCrossRepository|not))[0].url' 2>/dev/null || true)
+fi
+if [ -n "$OPEN_PR" ]; then
+  echo "WARN: screenshots not added — an open PR for this branch keeps its own body, nothing uploaded"; SHOT_IMG=()
+fi
+for F in "${SHOT_IMG[@]}"; do
+  NAME=${F##*/}
+  # The name goes unescaped into a tree entry, a URL and markdown.
+  case "$NAME" in *[!A-Za-z0-9._-]*) echo "WARN: screenshots skipped $NAME — unsafe character in the name"; continue ;; esac
+  if [ -L "$F" ]; then echo "WARN: screenshots skipped $NAME — a symlink, not a file"; continue; fi
+  if [ -n "$(find "$F" -size +10M)" ]; then echo "WARN: screenshots skipped $NAME — larger than 10 MB"; continue; fi
+  # --no-filters: a repo that routes images through LFS would otherwise store a pointer.
+  BLOB=$(git hash-object -w --no-filters -- "$F") \
+    || { echo "WARN: screenshots skipped $NAME — git hash-object failed, see the error above"; continue; }
+  TREE_IN="${TREE_IN}100644 blob ${BLOB}${TAB}${NAME}${NL}"
+  SHOT_OK+=("$F")
+done
+if [ "${#SHOT_OK[@]}" -gt 0 ]; then
+  # An orphan commit built from objects only: the index and the working tree never change.
+  # The ref carries the commit sha, so each run pushes a NEW ref and never needs --force.
+  SAFE_BRANCH=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')
+  if ! SHOT_TREE=$(printf '%s' "$TREE_IN" | git mktree) \
+     || ! SHOT_SHA=$(git commit-tree "$SHOT_TREE" -m "ui screenshots for $BRANCH"); then
+    echo "WARN: screenshots not uploaded — git mktree or commit-tree failed, see the error above"; SHOT_OK=()
+  else
+    SHOT_REF="refs/ui-screenshots/${SAFE_BRANCH}/${SHOT_SHA}"
+    if ! git check-ref-format "$SHOT_REF"; then
+      echo "WARN: screenshots not uploaded — invalid ref name $SHOT_REF"; SHOT_OK=()
+    elif ! PUSH_ERR=$(git push origin "${SHOT_SHA}:${SHOT_REF}" 2>&1); then
+      echo "WARN: screenshots not uploaded — $PUSH_ERR"; SHOT_OK=()
+    fi
+  fi
+fi
+for F in "${SHOT_OK[@]}"; do
+  NAME=${F##*/}
+  SHOT_SECTION=$(printf '%s\n\n![%s](https://%s/blob/%s/%s?raw=true)' "$SHOT_SECTION" "$NAME" "$ORIGIN_SLUG" "$SHOT_SHA" "$NAME")
+  SHOT_N=$((SHOT_N+1))
+done
+[ "$SHOT_N" -eq 0 ] || SHOT_SECTION=$(printf '\n\n## Screenshots%s' "$SHOT_SECTION")
 
 # Every gh call below names the origin repo (--repo) or the PR (its URL). Never rely on
 # gh's default repo: in a fork clone made with `gh repo clone` it is the upstream.
@@ -458,7 +544,7 @@ if ! PR_URL=$(gh pr create \
 ## Summary
 - ...
 BODY
-)"); then
+)${SHOT_SECTION}"); then
   # An OPEN PR for this branch may already exist — return that URL instead of an error.
   # List with --state open. A CLOSED or MERGED PR for this branch would report a stale
   # URL as if the ship had succeeded. `gh pr view --repo <slug>` needs a PR argument and
@@ -468,6 +554,9 @@ BODY
              --state open \
              --json url,isCrossRepository -q 'map(select(.isCrossRepository|not))[0].url' 2>/dev/null || true)
   [ -n "$PR_URL" ] || { echo "ABORT: branch pushed; PR not created — run: gh pr create --repo \"$ORIGIN_SLUG\" --base \"$DEFAULT_BRANCH\""; exit 1; }
+  if [ "$SHOT_N" -gt 0 ]; then
+    echo "WARN: screenshots not added — the PR was already open and keeps its own body"; SHOT_N=0; SHOT_OK=()
+  fi
 fi
 
 # dedicated post-create assign step — never blocks the ship, never fails silently
@@ -491,9 +580,18 @@ if ! PR_ASSIGNEES=$(gh pr view "$PR_URL" --json assignees -q '[.assignees[]?.log
   PR_ASSIGNEES=""
 fi
 case ",$PR_ASSIGNEES," in *",$GH_LOGIN,"*) ;; *) [ -z "$GH_LOGIN" ] || echo "WARN: assign did not stick — $GH_LOGIN is not in the read-back";; esac
+
+# Failed and skipped images stay in place. `command` skips a user alias such as mv -i.
+if [ "$SHOT_N" -gt 0 ]; then
+  SHOT_DEST="$SHOT_DIR/shipped/$PR_NUM"
+  if ! MV_ERR=$(command mkdir -p -- "$SHOT_DEST" 2>&1 && command mv -f -- "${SHOT_OK[@]}" "$SHOT_DEST/" 2>&1); then
+    echo "WARN: screenshots embedded but not moved to $SHOT_DEST — $MV_ERR"
+  fi
+fi
 echo "pr=$PR_URL"
 echo "login=$GH_LOGIN"
 echo "assignee=$PR_ASSIGNEES"
+[ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
 ```
 
 The REST call self-assigns the PR to your login. The PR URL names the host, repo and number, so the assign and the read-back reach the right repo in a fork clone. It runs after the create, so a repo that lets you push but not assign still gets its PR. GitHub drops an assignee it cannot assign and still returns success, so the read-back is the real check. A failed login lookup, assign or read-back prints a `WARN:` line with the error, and the report shows `NOT set`.
@@ -503,9 +601,45 @@ The REST call self-assigns the PR to your login. The PR URL names the host, repo
 `glab mr update` and `glab mr view` with no IID target the MR for the current branch. You are still on the feature branch here, so they resolve correctly.
 
 ```bash
+setopt NULL_GLOB 2>/dev/null || :   # zsh aborts the block on an unmatched glob, as in Phase 1
 set -e
 DEFAULT_BRANCH="<default-branch>"
+BRANCH=$(git rev-parse --abbrev-ref HEAD)   # read, never pasted: a branch name can hold $(...)
 
+SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
+case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
+SHOT_N=0; SHOT_IMG=(); SHOT_OK=(); SHOT_SECTION=""; OPEN_MR=""
+for F in "$SHOT_DIR"/*; do
+  [ -f "$F" ] || continue
+  case "${F##*/}" in *.[pP][nN][gG]|*.[jJ][pP][gG]|*.[jJ][pP][eE][gG]|*.[gG][iI][fF]|*.[wW][eE][bB][pP]) SHOT_IMG+=("$F") ;; esac
+done
+SHOT_TOTAL=${#SHOT_IMG[@]}
+# Checked before the upload: an open MR keeps its own description, so an upload would publish an unused image.
+# Guarded: a glab without `mr list -F json` finds nothing here, and the post-create check still warns.
+if [ "$SHOT_TOTAL" -gt 0 ]; then
+  OPEN_MR=$(glab mr list --source-branch "$BRANCH" --target-branch "$DEFAULT_BRANCH" -F json 2>/dev/null \
+              | jq -r '.[0].web_url // empty' 2>/dev/null || true)
+fi
+if [ -n "$OPEN_MR" ]; then
+  echo "WARN: screenshots not added — an open MR for this branch keeps its own description, nothing uploaded"; SHOT_IMG=()
+fi
+for F in "${SHOT_IMG[@]}"; do
+  NAME=${F##*/}
+  case "$NAME" in *[!A-Za-z0-9._-]*) echo "WARN: screenshots skipped $NAME — unsafe character in the name"; continue ;; esac
+  if [ -L "$F" ]; then echo "WARN: screenshots skipped $NAME — a symlink, not a file"; continue; fi
+  if [ -n "$(find "$F" -size +10M)" ]; then echo "WARN: screenshots skipped $NAME — larger than 10 MB"; continue; fi
+  # stdout only: stderr goes straight to the output, so a glab notice never corrupts the JSON.
+  UP_JSON=$(glab api --method POST projects/:id/uploads --form "file=@$F") \
+    || { echo "WARN: screenshots upload failed for $NAME — see the glab error above"; continue; }
+  # Guarded: jq exits 5 on non-JSON, which under set -e would end the block before the MR exists.
+  UP_MD=$(printf '%s' "$UP_JSON" | jq -r '.markdown // empty' 2>/dev/null || true)
+  [ -n "$UP_MD" ] || { echo "WARN: screenshots upload of $NAME returned no markdown — $(printf '%s' "$UP_JSON" | head -c 300)"; continue; }
+  SHOT_SECTION=$(printf '%s\n\n%s' "$SHOT_SECTION" "$UP_MD")
+  SHOT_OK+=("$F"); SHOT_N=$((SHOT_N+1))
+done
+[ "$SHOT_N" -eq 0 ] || SHOT_SECTION=$(printf '\n\n## Screenshots%s' "$SHOT_SECTION")
+
+MR_CREATED=1
 glab mr create \
   --target-branch "$DEFAULT_BRANCH" \
   --title "<title>" \
@@ -513,8 +647,8 @@ glab mr create \
 ## Summary
 - ...
 BODY
-)" \
-  --fill=false || true   # an MR may already exist — the read-back below settles it
+)${SHOT_SECTION}" \
+  --fill=false || MR_CREATED=0   # an MR may already exist — the read-back below settles it
 
 # self-assign target (best-effort). `.username // empty` yields "" on any lookup failure
 # (error response, 401, missing field), so a failed lookup skips the assign with a warning.
@@ -531,14 +665,29 @@ MR_JSON=$(glab mr view -F json 2>/dev/null || true)
 # ABORT line and no recovery command.
 MR_URL=$(printf '%s' "$MR_JSON" | jq -r '.web_url // empty' 2>/dev/null || true)
 [ -n "$MR_URL" ] || { echo "ABORT: branch pushed; MR not created — run: glab mr create --target-branch \"$DEFAULT_BRANCH\" --fill=false"; exit 1; }
+if [ "$MR_CREATED" = 0 ] && [ "$SHOT_N" -gt 0 ]; then
+  echo "WARN: screenshots not added — the MR was already open and keeps its own description"; SHOT_N=0; SHOT_OK=()
+fi
 # `.assignees[]?` — the `?` matters. On an MR with no assignees the field is null, and a
 # bare `.assignees[]` exits 5 ("Cannot iterate over null"), which under `set -e` would kill
 # this block AFTER the MR was already created. Assignment must never block the ship.
 GLAB_ASSIGNEES=$(printf '%s' "$MR_JSON" | jq -r '[.assignees[]?.username] | join(",")' 2>/dev/null || true)
 
+# Failed and skipped images stay in place. `command` skips a user alias such as mv -i.
+if [ "$SHOT_N" -gt 0 ]; then
+  MR_IID=$(printf '%s' "$MR_JSON" | jq -r '.iid // empty' 2>/dev/null || true)
+  SHOT_DEST="$SHOT_DIR/shipped/$MR_IID"
+  if [ -z "$MR_IID" ]; then
+    echo "WARN: screenshots embedded but not moved — could not read the MR number"
+  elif ! MV_ERR=$(command mkdir -p -- "$SHOT_DEST" 2>&1 && command mv -f -- "${SHOT_OK[@]}" "$SHOT_DEST/" 2>&1); then
+    echo "WARN: screenshots embedded but not moved to $SHOT_DEST — $MV_ERR"
+  fi
+fi
+
 echo "pr=$MR_URL"
 echo "login=$GLAB_USER"
 echo "assignee=$GLAB_ASSIGNEES"
+[ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
 ```
 
 The read-back makes a silent assign failure visible in the Phase 4 report, instead of a manual surprise later. It never blocks the ship.
@@ -548,9 +697,20 @@ The read-back makes a silent assign failure visible in the Phase 4 report, inste
 If the 3a push fails **specifically because you lack write access** — stderr matches `Permission to .* denied`, `Write access to repository not granted`, or `The requested URL returned error: 403` — do NOT abort and do NOT retry with any bypass flag. This is not a bypass; it routes the branch to a legitimate alternate destination. Fork the upstream, push there, and open the PR against the upstream repo. All of it in one block:
 
 ```bash
+setopt NULL_GLOB 2>/dev/null || :   # zsh aborts the block on an unmatched glob, as in Phase 1
 set -e
 DEFAULT_BRANCH="<default-branch>"
 BRANCH="<branch-from-3a>"   # 3a echoed `branch=` before the push, so this value is known
+
+# This path uploads no screenshots: a ref pushed to the fork would hold them, not the upstream.
+SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
+case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
+SHOT_TOTAL=0
+for F in "$SHOT_DIR"/*; do
+  [ -f "$F" ] || continue
+  case "${F##*/}" in *.[pP][nN][gG]|*.[jJ][pP][gG]|*.[jJ][pP][eE][gG]|*.[gG][iI][fF]|*.[wW][eE][bB][pP]) SHOT_TOTAL=$((SHOT_TOTAL+1)) ;; esac
+done
+[ "$SHOT_TOTAL" -eq 0 ] || echo "WARN: screenshots skipped — the fork path does not upload them, $SHOT_TOTAL left in $SHOT_DIR"
 
 # Look the upstream slug up HERE, not in Phase 1 — this path is almost never taken.
 # Capture it BEFORE `gh repo fork` to be safe. `--remote-name fork` keeps origin on
@@ -610,12 +770,14 @@ echo "pr=$PR_URL"
 echo "login=$LOGIN"
 echo "assignee=$PR_ASSIGNEES"
 echo "fork=$LOGIN/${ORIGIN_SLUG#*/}"
+[ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=0"
 ```
 
 `gh repo fork` is idempotent — if the fork already exists it just (re)adds the remote and exits 0.
 
 Rules for this fallback:
 
+- **No screenshots.** The images would have to live in the fork, so this path uploads none. It prints one `WARN:` line when the directory holds any, and leaves them in place.
 - **GitHub only.** On GitLab, a push-denied error aborts (`no write access — fork fallback is GitHub-only`); the fork+MR model differs and is out of scope.
 - A push failure that is NOT an access/permission error (non-fast-forward, network, pre-push hook) still aborts per the normal rule.
 - Record that the fork path was taken, so Phase 4 adds the `fork:` line.
@@ -629,11 +791,12 @@ branch:    <branch-name>
 commit:    <short-sha>  <subject>
 pr:        <url>
 assignee:  <you>            # or:  NOT set — assign manually
+screenshots: <n> embedded  # only when Phase 3b printed `screenshots=`
 ```
 
-Fill every value from the variables Phase 3a and Phase 3b already echoed — `branch=`, `commit=`, `pr=`, `login=`, `assignee=`, and `fork=` on the fork path. The subject beside the short SHA is the one you wrote in Phase 2; you already have it. Make no fresh call.
+Fill every value from the variables Phase 3a and Phase 3b already echoed — `branch=`, `commit=`, `pr=`, `login=`, `assignee=`, `screenshots=` when printed, and `fork=` on the fork path. The subject beside the short SHA is the one you wrote in Phase 2; you already have it. Make no fresh call.
 
-The `assignee:` line is mandatory and must reflect the read-back, not the intent — so a silent assign failure is visible here, not discovered later. If the `login=` value is in the `assignee=` value, print it. Otherwise print `assignee: NOT set — assign manually`. Phase 3b printed a `WARN:` line → print it verbatim on the line after `assignee:`.
+The `assignee:` line is mandatory and must reflect the read-back, not the intent — so a silent assign failure is visible here, not discovered later. If the `login=` value is in the `assignee=` value, print it. Otherwise print `assignee: NOT set — assign manually`. Phase 3b printed `WARN:` lines → print each one verbatim after the `assignee:` and `screenshots:` lines.
 
 If the GitHub fork fallback was used, add its `fork=` value as a line, so the user sees where the branch lives:
 
@@ -653,6 +816,8 @@ Nothing else. No trailing summary, no narrative paragraph.
 - Never push to the default branch.
 - Never push to a remote other than `origin` — the only exception is the GitHub fork fallback (remote `fork`) after an access-denied push. Even then, never `--force`.
 - Never swallow stderr in Phase 3a. Hook and push errors must reach the user verbatim.
+- Upload only image files from the top level of `$(git rev-parse --git-path ui-screenshots)/`. Never stage or commit a screenshot on the PR branch.
+- The `refs/ui-screenshots/…` push is a new non-branch ref per run, never a branch force-push. Never `--force` it either.
 - Self-assignment is best-effort — never let it abort the ship. Opening the PR/MR is the critical step; a failed or empty assignee lookup does not fail the ship. But it must be a dedicated post-create step whose result is read back and reported (Phase 4), and every failure prints a `WARN:` line — never `|| true` with the error discarded. Never pass an assignee to the create itself: on GitHub `gh pr create --assignee` fails the whole create when the assignee is rejected, and on GitLab `glab mr create --assignee` is a silent no-op. Assign after the create with the REST call `gh api -X POST repos/<owner>/<repo>/issues/<n>/assignees` (never `gh pr edit --add-assignee`, which fails on older gh) or `glab mr update --assignee`.
 
 ## Failure modes (abort with a one-line reason)
@@ -680,6 +845,7 @@ Nothing else. No trailing summary, no narrative paragraph.
 | Push denied — no write access (GitLab) | `no write access — fork fallback is GitHub-only` |
 | Push fails for any other reason | surface the git error and stop |
 | Existing **open** PR/MR for branch | return existing URL (not an error) |
+| Screenshot skipped or upload failed | `WARN: screenshots …` with the error, and the PR/MR still opens (not an error) |
 | `git status` failed | `git status failed` |
 | No branch name derived | `no branch name derived` |
 | Default branch unknown at Phase 3a | `default branch unknown — ask the user, then re-run` |

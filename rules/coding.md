@@ -12,6 +12,7 @@
 - Stop a process by its saved PID or listening port. Never `pkill -f` or `pgrep -f` a pattern that matches your own command line.
 - No PID and no port → bracket one letter of a `-f` pattern unique to the target.
 - Run one operation per Bash call, with literal values, so the permission allowlist matches and no approval prompt blocks the run.
+- Count a pipe, or a command another rule prescribes, as one operation.
 - No convention in the repo → camelCase for variables and functions, PascalCase for classes and components.
 
 ## Comments

@@ -48,8 +48,9 @@ Plan mode injects its own workflow guidance (explore, design, write the plan fil
 - Do not call `ExitPlanMode` before Stage 2's revised plan is in the plan file. When the
   mode is routed, the Stage 2b routing table must be in the file too. Exiting after Stage 1
   skips the grill and the routing, which is the whole point of this skill.
-- The plan file is the single artifact. Every stage edits that same file in place. Never
-  open a second one.
+- The plan file is the single artifact. Every stage changes that same file with Edit after
+  the first draft, never a whole-file Write, because a full rewrite costs tokens and
+  time. Never open a second one.
 - **grill-me** asks in chat text and writes nothing, so plan mode allows Stage 2 with no
   exception. In docs mode, **grill-with-docs** writes only to the plan file until approval.
 

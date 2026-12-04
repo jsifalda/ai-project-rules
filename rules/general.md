@@ -67,7 +67,7 @@ Read the matching file before that work. Never preload.
 
 - Never open, read, `cat`, `grep`, `source` or edit a global env or credential file: `~/.zshenv`, `~/.netrc`, `~/.npmrc`, `~/.aws/credentials`, `~/.ssh/*`, `~/.config/**/credentials*`, any `.env*`. Listing names with `ls` is fine. This overrides `# READING FILES`.
 - A shell config or home dotfile must change (`~/.zshrc`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.gitconfig`, `~/CLAUDE.md`) → edit it directly. Locate lines with `grep -n pattern file | cut -d: -f1`. Skip every line that `grep -nE '(KEY|TOKEN|SECRET|PASSWORD|AUTH)[A-Z_]*=' file | cut -d: -f1` lists. Report the file and the change.
-- Never print a secret value to the transcript, from any source. No masked or partial values, not even a prefix.
+- Never print a secret from any source, masked or partial. In rc or service config files, print only `grep` matches, no context, never `Read`.
 - Presence-check, never value-check: `[ -n "$FOO" ] && echo set`. Names only: `env | cut -d= -f1`.
 
 # READING FILES

@@ -18,7 +18,7 @@
 ## Scope
 
 - Keep each PR or MR to one purpose. Split unrelated changes into separate ones.
-- Open a PR for unfinished or paused work with `gh pr create --draft`, so no auto-merge job merges it.
+- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.
 - Keep each commit atomic.
 
 ## Messages

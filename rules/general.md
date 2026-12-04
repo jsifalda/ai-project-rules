@@ -69,7 +69,6 @@ Read the matching file before that work. Never preload.
 - A shell config or home dotfile must change (`~/.zshrc`, `~/.bashrc`, `~/.bash_profile`, `~/.profile`, `~/.gitconfig`, `~/CLAUDE.md`) → edit it directly. Locate lines with `grep -n pattern file | cut -d: -f1`. Skip every line that `grep -nE '(KEY|TOKEN|SECRET|PASSWORD|AUTH)[A-Z_]*=' file | cut -d: -f1` lists. Report the file and the change.
 - Never print a secret from any source, masked or partial.
 - In a shell config or home dotfile, print only line numbers, never matched text, except cleared target lines below.
-- Before you edit one, `Read` only target lines that neither the skip list nor `grep -nE '://[^@/ ]+@' file | cut -d: -f1` lists. Listed target → ask first.
 - Presence-check, never value-check: `[ -n "$FOO" ] && echo set`. Names only: `env | cut -d= -f1`.
 
 # READING FILES

@@ -384,8 +384,10 @@ if [ "$CURRENT" = "$DEFAULT_BRANCH" ]; then
     CAND="$WANTED-$N"; N=$((N+1))
   done
   git checkout -b "$CAND"
+  echo "started_on_default=yes"   # this run cut the PR branch from the default branch
 else
   CAND="$CURRENT"   # already on a feature branch — append to it
+  echo "started_on_default=no"
 fi
 echo "branch=$CAND"   # echo BEFORE anything that can fail — see the note below
 
@@ -457,7 +459,7 @@ Rules for these blocks:
 
 Run the block for the detected provider. Each one echoes the values Phase 4 reports, so Phase 4 makes no further calls.
 
-**Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to `yes` when Phase 1 printed `branch=` equal to `default_branch=`, else `no`. Committed mode is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
+**Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to the `started_on_default=` value the dirty-mode staging block in Phase 3a printed. That block tests the live branch against the default branch it was given, so a default branch the user supplied counts too. Committed mode prints no such line and is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
 
 **Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
 
@@ -595,7 +597,7 @@ echo "login=$GH_LOGIN"
 echo "assignee=$PR_ASSIGNEES"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
 # Return to the default branch only when this run cut the PR branch from it.
-STARTED_ON_DEFAULT="<yes|no>"   # yes when Phase 1 printed branch= equal to default_branch=
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
 if [ "$STARTED_ON_DEFAULT" != yes ]; then
   echo "checkout=stayed on $BRANCH (run started there)"
 elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then
@@ -703,7 +705,7 @@ echo "login=$GLAB_USER"
 echo "assignee=$GLAB_ASSIGNEES"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
 # Return to the default branch only when this run cut the PR branch from it.
-STARTED_ON_DEFAULT="<yes|no>"   # yes when Phase 1 printed branch= equal to default_branch=
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
 if [ "$STARTED_ON_DEFAULT" != yes ]; then
   echo "checkout=stayed on $BRANCH (run started there)"
 elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then
@@ -798,7 +800,7 @@ echo "assignee=$PR_ASSIGNEES"
 echo "fork=$LOGIN/${ORIGIN_SLUG#*/}"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=0"
 # Return to the default branch only when this run cut the PR branch from it.
-STARTED_ON_DEFAULT="<yes|no>"   # yes when Phase 1 printed branch= equal to default_branch=
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
 if [ "$STARTED_ON_DEFAULT" != yes ]; then
   echo "checkout=stayed on $BRANCH (run started there)"
 elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then

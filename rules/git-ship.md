@@ -50,3 +50,5 @@
 - Prefer a worktree under `.claude/worktrees/` for any change to a git repo.
 - Not in one before the first edit → suggest `EnterWorktree` once, then follow the user's answer.
 - Never suggest it from a subagent or a non-interactive run.
+- Entered a worktree from a repo subfolder → `cd` to that subfolder in it and Read each `CLAUDE.md` below the worktree root on that path. They load only on the first file Read there.
+- Entered or started in a worktree → Read each `CLAUDE.local.md` the worktree lacks from the main checkout, root down to your working subfolder.

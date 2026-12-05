@@ -15,7 +15,7 @@ Read the matching file before that work. Never preload.
 |---|---|
 | Writing, changing or running tests | `rules/testing.md` |
 | Writing, changing or reviewing code, a script or config; adding, choosing or upgrading a dependency; starting or stopping a process, server or background job | `rules/coding.md` |
-| Committing, pushing, any PR or MR work, a `glab` write, a git worktree, or a git repo's first edit | `rules/git-ship.md` |
+| Committing, pushing, any PR or MR work, a `glab` write, entering, starting or working in a git worktree, or a git repo's first edit | `rules/git-ship.md` |
 | Writing a doc, an ADR, a README, or a diagram | `rules/docs-diagrams.md` |
 | Writing or editing an instruction file, a rule, or a `SKILL.md` | `rules/authoring.md` |
 | Starting a new app, choosing a stack or tooling, or designing a layer boundary | `rules/builder.md` |
@@ -33,7 +33,7 @@ Read the matching file before that work. Never preload.
 - Never take a significant action beyond the request without confirmation. Asked how → explain, do not do it.
 - Never remove code unless asked, dead code included.
 - Read the surrounding code, its tests and its config before an edit. Integrate idiomatically.
-- Before the first edit in a git repo, read `## Worktree entry (Claude Code)` in `rules/git-ship.md`.
+- Before the first edit in a git repo, and right after you enter or start in a worktree, read `## Worktree entry (Claude Code)` in `rules/git-ship.md`.
 - Verify. No assumptions, no jumping to conclusions. Asked to assume → state the assumptions.
 - Measure each number you report when a safe check exists. Label an unmeasured, uncited number as an estimate with its basis.
 - Settle a fact with the code or a tool before you ask. Ask only a question whose answer changes what you do.

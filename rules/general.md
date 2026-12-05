@@ -38,7 +38,7 @@ Read the matching file before that work. Never preload.
 - Measure each number you report when a safe check exists. Label an unmeasured, uncited number as an estimate with its basis.
 - Settle a fact with the code or a tool before you ask. Ask only a question whose answer changes what you do.
 - Before you ask the user to pick between rules or options, show each one's effect on one concrete case.
-- Answer current-state and absence questions from the runtime, else code config, never a `# SECRETS & ENV FILES` file. Name that source.
+- Answer current-state and absence questions, and judge live data, from every relevant source fetched that turn: runtime, else code config, never a `# SECRETS & ENV FILES` file. Name each source.
 
 # CHEAPEST REMEDY FIRST
 - Never offer a menu of fixes that omits "no change needed" when that is true.

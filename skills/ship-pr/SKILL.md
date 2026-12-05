@@ -2,7 +2,7 @@
 name: ship-pr
 description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry points are the literal slash command `/ship-pr`, or the ship step of a skill declaring `ship-pr` as a dependency. Phrasing like \"ship this\" or any paraphrase is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Ships a dirty tree or a branch ahead of default to an open, self-assigned PR (GitHub) or MR (GitLab), deriving names from repo conventions. Do NOT use to only commit, edit PRs, force-push, or tag."
 metadata:
-  version: "2.7"
+  version: "2.8"
 ---
 
 # Ship PR
@@ -384,8 +384,10 @@ if [ "$CURRENT" = "$DEFAULT_BRANCH" ]; then
     CAND="$WANTED-$N"; N=$((N+1))
   done
   git checkout -b "$CAND"
+  echo "started_on_default=yes"   # this run cut the PR branch from the default branch
 else
   CAND="$CURRENT"   # already on a feature branch — append to it
+  echo "started_on_default=no"
 fi
 echo "branch=$CAND"   # echo BEFORE anything that can fail — see the note below
 
@@ -456,6 +458,8 @@ Rules for these blocks:
 ### 3b. Open the PR/MR and read the assignee back — one block
 
 Run the block for the detected provider. Each one echoes the values Phase 4 reports, so Phase 4 makes no further calls.
+
+**Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to the `started_on_default=` value the dirty-mode staging block in Phase 3a printed. That block tests the live branch against the default branch it was given, so a default branch the user supplied counts too. Committed mode prints no such line and is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
 
 **Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
 
@@ -592,6 +596,18 @@ echo "pr=$PR_URL"
 echo "login=$GH_LOGIN"
 echo "assignee=$PR_ASSIGNEES"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
+# Return to the default branch only when this run cut the PR branch from it.
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
+if [ "$STARTED_ON_DEFAULT" != yes ]; then
+  echo "checkout=stayed on $BRANCH (run started there)"
+elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then
+  echo "checkout=stayed on $BRANCH ($DEFAULT_BRANCH is checked out in another worktree)"
+elif CO_ERR=$(git checkout -q "$DEFAULT_BRANCH" 2>&1); then
+  echo "checkout=$DEFAULT_BRANCH"
+else
+  echo "WARN: checkout of $DEFAULT_BRANCH failed — ${CO_ERR//$'\n'/ }"
+  echo "checkout=stayed on $BRANCH (checkout failed)"
+fi
 ```
 
 The REST call self-assigns the PR to your login. The PR URL names the host, repo and number, so the assign and the read-back reach the right repo in a fork clone. It runs after the create, so a repo that lets you push but not assign still gets its PR. GitHub drops an assignee it cannot assign and still returns success, so the read-back is the real check. A failed login lookup, assign or read-back prints a `WARN:` line with the error, and the report shows `NOT set`.
@@ -688,6 +704,18 @@ echo "pr=$MR_URL"
 echo "login=$GLAB_USER"
 echo "assignee=$GLAB_ASSIGNEES"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=$SHOT_N"
+# Return to the default branch only when this run cut the PR branch from it.
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
+if [ "$STARTED_ON_DEFAULT" != yes ]; then
+  echo "checkout=stayed on $BRANCH (run started there)"
+elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then
+  echo "checkout=stayed on $BRANCH ($DEFAULT_BRANCH is checked out in another worktree)"
+elif CO_ERR=$(git checkout -q "$DEFAULT_BRANCH" 2>&1); then
+  echo "checkout=$DEFAULT_BRANCH"
+else
+  echo "WARN: checkout of $DEFAULT_BRANCH failed — ${CO_ERR//$'\n'/ }"
+  echo "checkout=stayed on $BRANCH (checkout failed)"
+fi
 ```
 
 The read-back makes a silent assign failure visible in the Phase 4 report, instead of a manual surprise later. It never blocks the ship.
@@ -771,6 +799,18 @@ echo "login=$LOGIN"
 echo "assignee=$PR_ASSIGNEES"
 echo "fork=$LOGIN/${ORIGIN_SLUG#*/}"
 [ "$SHOT_TOTAL" -eq 0 ] || echo "screenshots=0"
+# Return to the default branch only when this run cut the PR branch from it.
+STARTED_ON_DEFAULT="<yes|no>"   # the started_on_default= value 3a printed; no in committed mode
+if [ "$STARTED_ON_DEFAULT" != yes ]; then
+  echo "checkout=stayed on $BRANCH (run started there)"
+elif git worktree list --porcelain | grep -qxF "branch refs/heads/$DEFAULT_BRANCH"; then
+  echo "checkout=stayed on $BRANCH ($DEFAULT_BRANCH is checked out in another worktree)"
+elif CO_ERR=$(git checkout -q "$DEFAULT_BRANCH" 2>&1); then
+  echo "checkout=$DEFAULT_BRANCH"
+else
+  echo "WARN: checkout of $DEFAULT_BRANCH failed — ${CO_ERR//$'\n'/ }"
+  echo "checkout=stayed on $BRANCH (checkout failed)"
+fi
 ```
 
 `gh repo fork` is idempotent — if the fork already exists it just (re)adds the remote and exits 0.
@@ -791,12 +831,13 @@ branch:    <branch-name>
 commit:    <short-sha>  <subject>
 pr:        <url>
 assignee:  <you>            # or:  NOT set — assign manually
+checkout:  <default-branch>      # or:  stayed on <branch> (<reason>)
 screenshots: <n> embedded  # only when Phase 3b printed `screenshots=`
 ```
 
-Fill every value from the variables Phase 3a and Phase 3b already echoed — `branch=`, `commit=`, `pr=`, `login=`, `assignee=`, `screenshots=` when printed, and `fork=` on the fork path. The subject beside the short SHA is the one you wrote in Phase 2; you already have it. Make no fresh call.
+Fill every value from the variables Phase 3a and Phase 3b already echoed — `branch=`, `commit=`, `pr=`, `login=`, `assignee=`, `checkout=`, `screenshots=` when printed, and `fork=` on the fork path. The subject beside the short SHA is the one you wrote in Phase 2; you already have it. Make no fresh call.
 
-The `assignee:` line is mandatory and must reflect the read-back, not the intent — so a silent assign failure is visible here, not discovered later. If the `login=` value is in the `assignee=` value, print it. Otherwise print `assignee: NOT set — assign manually`. Phase 3b printed `WARN:` lines → print each one verbatim after the `assignee:` and `screenshots:` lines.
+The `assignee:` line is mandatory and must reflect the read-back, not the intent — so a silent assign failure is visible here, not discovered later. If the `login=` value is in the `assignee=` value, print it. Otherwise print `assignee: NOT set — assign manually`. Phase 3b printed `WARN:` lines → print each one verbatim after the last of the `assignee:`, `checkout:` and `screenshots:` lines.
 
 If the GitHub fork fallback was used, add its `fork=` value as a line, so the user sees where the branch lives:
 
@@ -856,6 +897,7 @@ Nothing else. No trailing summary, no narrative paragraph.
 | PR creation failed after a fork push | `branch pushed to fork; PR not created — run: gh pr create --repo <slug> --base <default> --head <login>:<branch>` |
 | Upstream slug lookup failed on the fork path | `cannot resolve the upstream repo — run: gh repo view --json nameWithOwner` |
 | GitHub login lookup failed on the fork path | `cannot resolve your GitHub login — run: gh api user -q .login` |
+| Checkout of the default branch fails after the PR/MR opens | `WARN: checkout of <default> failed — <git error>`, the checkout stays on the PR branch, and the ship still succeeds (not an error) |
 
 The two `PR creation failed after …` rows matter because the commit and the push already landed. A second `/ship-pr` run repairs both — the tree is clean and the branch is ahead of the default branch, so the run enters committed mode, the push is a no-op, and Phase 3b opens the PR. Always give the user the recovery command as well. An expired or missing CLI login is the common cause; `gh auth login` or `glab auth login` fixes it, then either the recovery command or a fresh `/ship-pr` run opens the PR.
 

@@ -18,8 +18,7 @@
 ## Scope
 
 - Keep each PR or MR to one purpose. Split unrelated changes into separate ones.
-- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it. After `/ship-pr`, run `gh pr ready --undo` or `glab mr update --draft`.
-- Keep each commit atomic.
+- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.- Keep each commit atomic.
 - Open every PR or MR with `/ship-pr`, so it gets repo conventions and UI screenshots. A repo rule that forbids it wins.
 
 ## Messages

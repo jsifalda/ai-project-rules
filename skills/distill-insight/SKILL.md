@@ -2,7 +2,7 @@
 name: distill-insight
 description: "Turn session failures into one reusable rule. Groups session failures by shared root cause, drafts one checkable rule plus its early trigger, tests it against every failure, and picks the save target by scope. Saves nothing until the user approves the exact text. Use when the user types /distill-insight, corrects the agent, or a failure repeats. Do NOT use to review the whole agent environment, audit instructions (audit-instructions), or summarise."
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Distill Insight
@@ -62,7 +62,7 @@ metadata:
 
 ## Target order
 
-- Propose a lint rule, type, CI check, hook or test first when one can catch the failure. Draft the prose rule only as the fallback.
+- Propose a lint rule, type, CI check or test first when one can catch the failure. Draft the prose rule only as the fallback.
 - Pick the target by the rule's scope, after the redraft steps end.
 1. The project's `CLAUDE.md` or `AGENTS.md`, for a rule that does not pass the first two checks in `## Universality test`.
 2. The global instructions, a shared rules file they import, or a shared rules repo the user names, for a rule that passes the first two checks in `## Universality test`. Take it even when target 1 exists.

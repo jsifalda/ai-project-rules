@@ -26,7 +26,7 @@
 ## Enforcement
 
 - Catch a repeated review finding or correction with a lint rule, type, CI check, test or other deterministic check, when one can catch it. A new tool or package → ask first.
-- Prefer fixing an agent workflow gap in its skill or instructions over a runtime check, such as a hook or wrapper. Add one only when the user asks.
+- Fix an agent workflow gap in its skill or instructions. Add a hook or wrapper only when the user asks, even when one would catch the gap.
 
 ## TypeScript
 

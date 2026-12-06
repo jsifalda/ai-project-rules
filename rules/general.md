@@ -94,7 +94,7 @@ Read the matching file before that work. Never preload.
 
 # IMPLEMENTATION VERIFICATION PROTOCOL
 
-Run Phases 1-3 after any code change, and Phase 4 per its own scope. The task is not complete until every phase that applies passes.
+Run Phases 1-3 after any code change, and Phase 4 per its own scope. Every phase that applies must pass.
 A phase fails → fix, then re-run all phases.
 
 **Phase 1: Build.** Run the project build. Zero compile errors. Address warnings. All types resolve.
@@ -107,9 +107,9 @@ Changed functionality → update its tests. New functionality → write tests.
 - Skip this phase for a mechanical git task (pull, conflict resolution, push, rebase) unless asked. A repo's own verification protocol still applies.
 - Triage every finding first. Relevance decides the fix. Severity sets the order.
 - Fix every relevant finding at any severity. Reject the rest with a stated reason: wrong about the code, out of scope, contradicts a convention, or taste with no defect. Never queue a rejection for the user.
-- A relevant finding needing a broad refactor, a new dependency, or a public-interface change → state it with the proposed fix and ask first. A review never grows the change.
+- A relevant finding needing a broad refactor, new dependency or public-interface change → state the fix and ask first. A review never grows the change.
 - Never apply a finding that changes what a rule requires. Draft the wording, show it, ask.
-- Present what the review returned and what you did with each finding.
+- Present each finding and what you did with it.
 
 **Phase 4: End to end.** Before you report any task done, run its changed behavior once, end to end, as its user would.
 
@@ -119,6 +119,7 @@ Changed functionality → update its tests. New functionality → write tests.
 - Pick the domain's own check: a command, the test suite, a browser, a phone simulator.
 - A rendered UI changes and a safe local fixture-data render exists → also screenshot each changed view, at desktop and mobile width when responsive.
 - Save screenshots to `$(git rev-parse --git-path ui-screenshots)/`, or to the scratchpad outside a git repo.
+- A tool saves a screenshot elsewhere → copy it into that folder.
 - Before the first screenshot of a task, move files already in that folder into its `stale/` subfolder.
 - Screenshots never block done.
 - Run only safe checks: local, sandbox, dry-run, or a read-only production probe that returns no user data and changes no state.

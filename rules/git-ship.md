@@ -18,8 +18,8 @@
 ## Scope
 
 - Keep each PR or MR to one purpose. Split unrelated changes into separate ones.
-- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.
-- Keep each commit atomic.
+- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.- Keep each commit atomic.
+- Open every PR or MR with `/ship-pr`, so it gets repo conventions and UI screenshots. A repo rule that forbids it wins.
 
 ## Messages
 
@@ -34,7 +34,7 @@
 
 - Use the commit body verbatim as the description of a single-commit PR or MR.
 - Write that body under a `## Summary` heading so it transfers as-is.
-- Add nothing else. No test plan, no checklist, unless asked.
+- Add nothing else, except the `/ship-pr` screenshots section or line. No test plan, no checklist, unless asked.
 
 ## Worktrees (`.claude/worktrees/*`)
 

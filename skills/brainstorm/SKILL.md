@@ -2,17 +2,22 @@
 name: brainstorm
 description: Generate many distinct ideas for any problem, then shortlist the best. Use when the user says brainstorm, ideas for, ideate, what could I do about X, or explore options. Do NOT use to judge one idea (use council-v2), attack a plan (use grill-me), or plan execution (use goal-breakdown).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Brainstorm
 
 0. Rephrase.
+   - Take the text sent with the skill invocation as the problem. No text sent → use the user's latest request in the conversation, and list that as an assumption.
+   - Settle each fact you can from the conversation, a named file or a named link before you assume it.
+   - The request has more than one reading, and the readings give different ideas → pick the most likely. List it as an assumption, and name the readings you did not pick.
    - Say in one line: "Running /rephrase to restate what you want to brainstorm."
-   - Then invoke the `rephrase` skill.
+   - Then invoke the `rephrase` skill. Pass it that text unchanged, the reading you picked, and the conversation as context.
    - If the skill is not available, restate in your own words the user's goal and the problem they are trying to solve.
    - After that, restate it as one "How might we..." question.
-   - Ask the user to confirm or correct. Stop and wait for the answer.
+   - Write one `Assumptions:` list after that question, in place of the list `rephrase` ends with. Merge its items and yours, each once. Both empty → write `Assumptions: none`.
+   - Add one line: "Correct any assumption and I re-run from step 0."
+   - Go on to step 1 in the same reply.
 1. Diverge. Generate 5 ideas per lens below. No judging.
    - Inversion: how would we make this worse? Flip each answer.
    - Analogy: how does another industry solve this?
@@ -27,6 +32,7 @@ metadata:
 
 ## Rules
 
+- Never stop for a confirmation. Run every step in one reply.
 - No filtering during step 1.
 - Each idea gets a name and one specific sentence.
 - No technique jargon in the output, lens names included.

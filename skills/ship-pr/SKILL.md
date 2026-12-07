@@ -282,7 +282,7 @@ Decide:
 - **Scope** — optional, only if the change is clearly scoped to one module/area visible in the changed paths
 - **Subject** — imperative, ≤72 chars, no trailing period
 - **Branch name** — matches detected convention; topic portion ≤50 chars, kebab-case. Example: `feat/parse-multipart-upload`, `jsmith/fix-login-redirect`
-- **Commit body** — read `## Commit body` in `rules/git-ship.md` at the root of the repo that holds this skill, and follow it. Cannot read it → write the body as a changelog entry (bullets of what was done and why) only when the repo has no `changelog/` folder and the change is more than a typo or reformat. On a single-commit MR/PR the body becomes the description verbatim — keep it clean.
+- **Commit body** — read `## Commit body` in `rules/git-ship.md` at the root of the repo that holds this skill, and follow it. Cannot read it → write bullets of what was done, why, and `New dependency: <name>` for each one added. Skip the body for a typo or reformat. On a single-commit MR/PR the body becomes the description verbatim — keep it clean.
 - **PR title** — same as the commit subject for single-commit PRs.
 - **PR body** — a `## Summary` section:
 

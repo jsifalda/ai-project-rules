@@ -33,14 +33,12 @@
 ## Commit body
 
 - Apply this section to every commit, with or without `/ship-pr`.
-- Repo has a `changelog/` folder → the entry file holds the record. Write a body only when the reason is not obvious, one or two bullets of why.
-- No `changelog/` folder and the commit makes a qualifying change → write the body as its changelog entry.
-- Qualifying: a code, config, behavior, structure or dependency change, or a destructive or hard-to-reverse action.
+- Write a body for a qualifying commit: a code, config, behavior, structure or dependency change, or a destructive or hard-to-reverse action.
 - Skip the body for a typo, reformatting or a scratch note. In doubt → skip the body. Never skip it for a destructive action.
-- Write the entry as bullets: what was done, why, and `New dependency: <name>` for each one added.
-- Keep the entry to 80 words, why over how. Never a file list or implementation detail.
-- Use the subject as the entry title. Never repeat it in the body.
-- Write one entry body per commit, about that commit only.
+- Write the body as bullets: what was done, why, and `New dependency: <name>` for each one added.
+- Keep the body to 80 words, why over how. Never a file list or implementation detail.
+- Use the subject as the title. Never repeat it in the body.
+- Write one body per commit, about that commit only.
 
 ## Descriptions
 

@@ -1,5 +1,5 @@
-# Commit body carries the changelog entry
+# Commit body carries what and why
 
-- git-ship.md gets a `## Commit body` section: a repo with no `changelog/` folder puts the changelog entry (what, why, new dependency) in the body of each qualifying commit.
+- git-ship.md gets a `## Commit body` section: each qualifying commit gets a body of bullets (what was done, why, new dependency, 80 words max), in every repo.
 - ship-pr reads that section instead of its own body rule.
-- Why: repos without a changelog lost the why of each change. The rule works with or without `/ship-pr`.
+- Why: commits lost the why of each change. The rule works with or without `/ship-pr` and does not depend on a repo's changelog setup.

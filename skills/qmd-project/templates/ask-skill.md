@@ -1,6 +1,6 @@
 ---
 name: qmd-ask
-description: Answer questions about THIS folder's markdown using its local on-device qmd semantic index instead of reading files one by one. Runs hybrid keyword plus vector search with reranking, pulls full documents when a snippet is thin, and answers grounded only in what the files actually say, citing the source paths. Use when the user asks something that should be answered from this folder's contents, for example what do my notes say about X, according to these docs, search my notes for Y, ask the docs about Z, summarize what's here on W, or runs /qmd-ask. Do NOT use to rebuild or refresh the index, to search the global qmd index, or for questions unrelated to this folder.
+description: Answer questions about THIS folder's markdown using its local on-device qmd semantic index instead of reading files one by one. Runs hybrid keyword plus vector search with reranking, pulls full documents when a snippet is thin, and answers grounded only in what the files actually say, citing the source paths. Use when the user asks something that should be answered from this folder's contents, for example what do my notes say about X, according to these docs, search my notes for Y, ask the docs about Z, summarize what's here on W, or runs /qmd-ask. Do NOT use to refresh a ready index, to search the global qmd index, or for questions unrelated to this folder.
 ---
 
 # qmd-ask
@@ -42,5 +42,5 @@ It is equivalent to `INDEX_PATH=.qmd/__QMD_INDEX__.sqlite QMD_CONFIG_DIR=.qmd/co
 ## Notes
 
 - If a `qmd` MCP `query` tool is available this session, you may use it for structured multi-search (lex/vec/hyde in one call). The CLI wrapper always works without a restart, so prefer it when unsure.
-- If `ask.sh` reports the index is not found, this folder has not been indexed yet. Tell the user the index must be built before questions can be answered, then retry once it exists.
+- If `ask.sh` reports the index is not built on this machine, tell the user in one line that it is being built now, run `.claude/skills/qmd-ask/scripts/ask.sh build`, and answer from the files with Grep and Read until it ends.
 - After files change, refresh with `.claude/skills/qmd-ask/scripts/ask.sh update && .claude/skills/qmd-ask/scripts/ask.sh embed` (also happens automatically on session start).

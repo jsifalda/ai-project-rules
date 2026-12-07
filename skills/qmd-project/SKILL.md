@@ -3,7 +3,7 @@ name: qmd-project
 disable-model-invocation: true
 description: "Turn the current folder into a local on-device qmd knowledge base, a private semantic index over its nested .md files. Sets up a folder-scoped qmd MCP server, an auto-reindex-on-session-start hook and a folder CLAUDE.md. Use when the user says \"index this folder for qmd\", \"make this folder a qmd project\", \"set up local qmd search here\" or /qmd-project. Do NOT use to search an already-indexed folder (just query it) or to add a folder to the global qmd index."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # qmd-project
@@ -25,9 +25,11 @@ Both the DB and the config are scoped into the folder, plus a named index `<NAME
 
 2. Run the bundled bootstrap, passing the target folder:
    ```bash
-   ~/.claude/skills/qmd-project/scripts/init.sh "$PWD"
+   ~/.claude/skills/qmd-project/scripts/init.sh "$PWD" [--mask '<glob>']
    ```
-   It is idempotent. It writes `.mcp.json`, `.claude/settings.json` (pre-approves the MCP server + an auto-reindex SessionStart hook), appends `/.qmd/` to `.gitignore`, ships a project-local `qmd-ask` skill into `.claude/skills/qmd-ask/` (baked with this index name), appends a qmd section to the folder `CLAUDE.md`, then runs `qmd collection add` + `update` + `embed`. The first `embed` loads the shared models and is the slow step. Re-runs are incremental.
+   `--mask` sets which files qmd indexes. The default is `**/*.md`. It can go anywhere in the arguments. The folder stays the positional argument. Example: `--mask 'knowledge/**/*.md'`.
+
+   It is idempotent. It writes `.mcp.json`, `.claude/settings.json` (pre-approves the MCP server + a SessionStart hook that runs `ask.sh ensure`), appends `/.qmd/` to `.gitignore`, ships a project-local `qmd-ask` skill into `.claude/skills/qmd-ask/` (baked with this index name), appends a qmd section to the folder `CLAUDE.md`, then runs `qmd collection add` + `update` + `embed`. The first `embed` loads the shared models and is the slow step. Re-runs are incremental.
 
 3. Report the result: the index name, the doc/chunk counts from the `qmd status` output, and that the `qmd-ask` skill was shipped (the user asks questions about the folder to use it; it auto-loads on the next Claude Code start in the folder).
 
@@ -39,6 +41,15 @@ Both the DB and the config are scoped into the folder, plus a named index `<NAME
   ```
   Always set both env vars and the `--index` flag, or qmd hits the global index instead.
 - **Next Claude Code start in this folder:** the `qmd` MCP `query` tool is live (MCP servers load at startup) and the SessionStart hook keeps the index fresh automatically. Tell the user to restart Claude Code once to get the MCP tool. No restart is needed to query via the CLI.
+
+## New machine or fresh clone
+
+- The index is per machine. `.qmd/` is gitignored, so a clone has no index.
+- The tracked `ask.sh` holds the index name and the mask. Any clone can rebuild from it.
+- At session start, `ask.sh ensure` refreshes a ready index in the background. A missing index gives a notice. Tell the user, then run `.claude/skills/qmd-ask/scripts/ask.sh build` on the first turn that needs the knowledge.
+- `build` runs detached. It uses the lock `.qmd/build.lock` and writes the log `.qmd/build.log`.
+- Every other `ask.sh` verb exits 1 while the index is not built. `init.sh` without `--mask` keeps the mask baked in the existing `ask.sh`.
+- Re-running `init.sh` always ships `ask.sh` again, with the current name and mask. The `qmd-ask` `SKILL.md` is shipped only when it is missing.
 
 ## Maintenance
 

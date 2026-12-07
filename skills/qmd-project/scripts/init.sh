@@ -13,8 +13,16 @@ set -euo pipefail
 command -v qmd >/dev/null 2>&1 || { echo "qmd not found on PATH" >&2; exit 1; }
 command -v jq  >/dev/null 2>&1 || { echo "jq not found on PATH (needed to merge JSON config)" >&2; exit 1; }
 
-DIR="${1:-$PWD}"
-DIR="$(cd "$DIR" 2>/dev/null && pwd)" || { echo "No such directory: ${1:-$PWD}" >&2; exit 1; }
+MASK=""
+ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mask) [ $# -ge 2 ] || { echo "--mask needs a glob" >&2; exit 1; }; MASK="$2"; shift 2 ;;
+    *) ARGS+=("$1"); shift ;;
+  esac
+done
+TARGET="${ARGS[0]:-$PWD}"
+DIR="$(cd "$TARGET" 2>/dev/null && pwd)" || { echo "No such directory: $TARGET" >&2; exit 1; }
 cd "$DIR"
 
 # NAME = sanitized folder basename (lowercase, spaces->dash, keep [a-z0-9._-]).
@@ -45,12 +53,9 @@ jq --arg name "$NAME" --arg ip "$INDEX_PATH" --arg cd "$QMD_CONFIG_DIR" '
     }
 ' "$MCP" > "$tmp" && mv "$tmp" "$MCP"
 
-# --- .claude/settings.json: pre-approve MCP + auto-reindex on every session start ---
-# $CLAUDE_PROJECT_DIR stays literal (expanded by CC at session start); $NAME is baked now.
-HOOK_CMD=$(cat <<EOF
-nohup sh -c 'export INDEX_PATH="\$CLAUDE_PROJECT_DIR/.qmd/${NAME}.sqlite" QMD_CONFIG_DIR="\$CLAUDE_PROJECT_DIR/.qmd/config"; qmd --index ${NAME} update && qmd --index ${NAME} embed' >>"\$CLAUDE_PROJECT_DIR/.qmd/reindex.log" 2>&1 &
-EOF
-)
+# --- .claude/settings.json: pre-approve MCP + ensure the index on every session start ---
+# $CLAUDE_PROJECT_DIR stays literal (expanded by CC at session start).
+HOOK_CMD='"$CLAUDE_PROJECT_DIR"/.claude/skills/qmd-ask/scripts/ask.sh ensure'
 SETTINGS="$DIR/.claude/settings.json"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 tmp="$(mktemp)"
@@ -58,7 +63,7 @@ jq --arg cmd "$HOOK_CMD" '
   .enabledMcpjsonServers = (((.enabledMcpjsonServers // []) + ["qmd"]) | unique)
   | .hooks = (.hooks // {})
   | .hooks.SessionStart = (((.hooks.SessionStart // [])
-      | map(select(((.hooks // []) | map(.command // "") | join("\n")) | test("reindex\\.log") | not)))
+      | map(select(((.hooks // []) | map(.command // "") | join("\n")) | test("reindex\\.log|ask\\.sh ensure") | not)))
       + [ { hooks: [ { type: "command", command: $cmd } ] } ])
 ' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
 
@@ -67,9 +72,19 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TPL="$SCRIPT_DIR/../templates"
 ASK="$DIR/.claude/skills/qmd-ask"
 mkdir -p "$ASK/scripts"
-ship() { local c; c="$(cat "$1")"; printf '%s\n' "${c//__QMD_INDEX__/$NAME}" > "$2"; }  # pure-bash, no sed
+if [ -z "$MASK" ] && [ -f "$ASK/scripts/ask.sh" ]; then
+  MASK="$(sed -n "s/^MASK=['\"]\(.*\)['\"]$/\1/p" "$ASK/scripts/ask.sh" | head -n1)"
+fi
+[ -n "$MASK" ] || MASK="**/*.md"
+case "$MASK" in *"'"*) echo "--mask must not contain a single quote" >&2; exit 1 ;; esac
+ship() {
+  local c; c="$(cat "$1")"
+  c="${c//__QMD_INDEX__/$NAME}"
+  printf '%s\n' "${c//__QMD_MASK__/$MASK}" > "$2"
+}
 [ -f "$ASK/SKILL.md" ]       || ship "$TPL/ask-skill.md" "$ASK/SKILL.md"
-[ -f "$ASK/scripts/ask.sh" ] || { ship "$TPL/ask.sh" "$ASK/scripts/ask.sh"; chmod +x "$ASK/scripts/ask.sh"; }
+ship "$TPL/ask.sh" "$ASK/scripts/ask.sh"
+chmod +x "$ASK/scripts/ask.sh"
 
 # --- folder CLAUDE.md: point Claude at the qmd-ask skill (append once) ---
 CLAUDEMD="$DIR/CLAUDE.md"
@@ -88,13 +103,21 @@ Direct query if you need it:
 - MCP \`qmd\` \`query\` tool (active once Claude Code is restarted in this folder), or
 - CLI: \`.claude/skills/qmd-ask/scripts/ask.sh query "<question>"\` (scoped wrapper, equivalent to \`INDEX_PATH=.qmd/$NAME.sqlite QMD_CONFIG_DIR=.qmd/config qmd --index $NAME query "..."\`).
 
+Index missing on this machine → the session-start notice says so. Tell the user, then run \`.claude/skills/qmd-ask/scripts/ask.sh build\`.
+
 The index auto-refreshes on session start. Force a refresh after edits: \`.claude/skills/qmd-ask/scripts/ask.sh update && .claude/skills/qmd-ask/scripts/ask.sh embed\`.
 EOF
 fi
 
-# --- build the index (recursive, nested .md) ---
-if ! qmd --index "$NAME" collection list 2>/dev/null | grep -qiF -- "$NAME"; then
-  qmd --index "$NAME" collection add "$DIR" --name "$NAME" --mask "**/*.md"
+# --- build the index ---
+if ! qmd --index "$NAME" collection list 2>/dev/null | grep -qF -- "(qmd://$NAME/)"; then
+  qmd --index "$NAME" collection add "$DIR" --name "$NAME" --mask "$MASK"
+else
+  CUR="$(sed -n 's/^ *pattern: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$QMD_CONFIG_DIR/$NAME.yml" 2>/dev/null | head -n1)"
+  if [ -n "$CUR" ] && [ "$CUR" != "$MASK" ]; then
+    printf -v RM_CMD 'INDEX_PATH=%q QMD_CONFIG_DIR=%q qmd --index %q collection remove %q' "$INDEX_PATH" "$QMD_CONFIG_DIR" "$NAME" "$NAME"
+    echo "WARN: collection '$NAME' still uses mask '$CUR', not '$MASK'. To switch, run this, then re-run init.sh: $RM_CMD" >&2
+  fi
 fi
 qmd --index "$NAME" update
 qmd --index "$NAME" embed

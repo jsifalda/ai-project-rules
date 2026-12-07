@@ -47,7 +47,7 @@ worker() {
   trap '[ "$(cat "$LOCK" 2>/dev/null)" = "$$" ] && rm -f "$LOCK"' EXIT
   local cols
   cols="$(qmd --index "$NAME" collection list 2>/dev/null || true)"
-  if ! grep -qF -- "$NAME" <<<"$cols"; then
+  if ! grep -qF -- "(qmd://$NAME/)" <<<"$cols"; then
     qmd --index "$NAME" collection add "$ROOT" --name "$NAME" --mask "$MASK"
   fi
   qmd --index "$NAME" update

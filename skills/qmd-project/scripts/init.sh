@@ -110,12 +110,13 @@ EOF
 fi
 
 # --- build the index ---
-if ! qmd --index "$NAME" collection list 2>/dev/null | grep -qiF -- "$NAME"; then
+if ! qmd --index "$NAME" collection list 2>/dev/null | grep -qF -- "(qmd://$NAME/)"; then
   qmd --index "$NAME" collection add "$DIR" --name "$NAME" --mask "$MASK"
 else
   CUR="$(sed -n 's/^ *pattern: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$QMD_CONFIG_DIR/$NAME.yml" 2>/dev/null | head -n1)"
   if [ -n "$CUR" ] && [ "$CUR" != "$MASK" ]; then
-    echo "WARN: collection '$NAME' still uses mask '$CUR', not '$MASK'. To switch, run: qmd --index $NAME collection remove $NAME, then re-run init.sh." >&2
+    printf -v RM_CMD 'INDEX_PATH=%q QMD_CONFIG_DIR=%q qmd --index %q collection remove %q' "$INDEX_PATH" "$QMD_CONFIG_DIR" "$NAME" "$NAME"
+    echo "WARN: collection '$NAME' still uses mask '$CUR', not '$MASK'. To switch, run this, then re-run init.sh: $RM_CMD" >&2
   fi
 fi
 qmd --index "$NAME" update

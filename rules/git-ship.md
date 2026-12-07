@@ -18,7 +18,8 @@
 ## Scope
 
 - Keep each PR or MR to one purpose. Split unrelated changes into separate ones.
-- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.- Keep each commit atomic.
+- Open a PR or MR for unfinished or paused work as a draft, so no auto-merge job merges it.
+- Keep each commit atomic.
 - Open every PR or MR with `/ship-pr`, so it gets repo conventions and UI screenshots. A repo rule that forbids it wins.
 
 ## Messages
@@ -27,8 +28,17 @@
 - Write the subject imperative, 72 characters or fewer, no articles, no trailing period. End it with `, #<task-id>` when one exists.
 - Give the PR or MR title the same format. Only subject and title are exempt from the writing-style rules.
 - Write the commit body and the MR or PR body in the writing style.
-- Write a body only when the reason is not obvious from the subject plus the diff.
-- Keep that body to one or two bullets of why. Never a file list.
+- Follow `## Commit body` for the commit body.
+
+## Commit body
+
+- Apply this section to every commit, with or without `/ship-pr`.
+- Write a body for a qualifying commit: a code, config, behavior, structure or dependency change, or a destructive or hard-to-reverse action.
+- Skip the body for a typo, reformatting or a scratch note. In doubt → skip the body. Never skip it for a destructive action.
+- Write the body as bullets: what was done, why, and `New dependency: <name>` for each one added.
+- Keep the body to 80 words, why over how. Never a file list or implementation detail.
+- Use the subject as the title. Never repeat it in the body.
+- Write one body per commit, about that commit only.
 
 ## Descriptions
 

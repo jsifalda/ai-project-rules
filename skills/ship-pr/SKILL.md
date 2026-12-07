@@ -2,7 +2,7 @@
 name: ship-pr
 description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry points are the literal slash command `/ship-pr`, the ship step of a skill declaring `ship-pr` as a dependency, or an instruction file, job brief or schedule prompt that names `/ship-pr`. Phrasing like \"ship this\" or any paraphrase is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Ships a dirty tree or a branch ahead of default to an open, self-assigned PR (GitHub) or MR (GitLab), deriving names from repo conventions. Do NOT use to only commit, edit PRs, force-push, or tag."
 metadata:
-  version: "2.9"
+  version: "2.10"
 ---
 
 # Ship PR
@@ -282,7 +282,7 @@ Decide:
 - **Scope** — optional, only if the change is clearly scoped to one module/area visible in the changed paths
 - **Subject** — imperative, ≤72 chars, no trailing period
 - **Branch name** — matches detected convention; topic portion ≤50 chars, kebab-case. Example: `feat/parse-multipart-upload`, `jsmith/fix-login-redirect`
-- **Commit body** — optional, why/impact-focused: add only when the reason isn't obvious from subject + diff; 1-2 short bullets max, no file-by-file inventory. Omit for single-file one-liners. On a single-commit MR/PR the body becomes the description verbatim — keep it clean.
+- **Commit body** — read `## Commit body` in `rules/git-ship.md` at the root of the repo that holds this skill, and follow it. Cannot read it → write bullets of what was done, why, and `New dependency: <name>` for each one added. Skip the body for a typo or reformat. On a single-commit MR/PR the body becomes the description verbatim — keep it clean.
 - **PR title** — same as the commit subject for single-commit PRs.
 - **PR body** — a `## Summary` section:
 
@@ -440,7 +440,7 @@ CAND=$(git rev-parse --abbrev-ref HEAD)   # read, never pasted: a branch name ca
 git commit -m "$(cat <<'MSG'
 <subject>
 
-<optional body bullets>
+<body per the Commit body rule above, omitted when it skips the body>
 MSG
 )"
 echo "commit=$(git rev-parse --short HEAD)"   # echo BEFORE the push, for the same reason

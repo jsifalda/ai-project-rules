@@ -211,9 +211,13 @@ until every gate passes.
       flag. Never `git add -N` a secret or `.env` file.
     - **Coverage check** — compare the `reviewedFiles` list in the `complete` event with the files
       that ship:
-      `{ git diff --name-only --diff-filter=d $(git merge-base {{DEFAULT_BRANCH}} HEAD); git ls-files --others --exclude-standard; } | sort -u`.
-      Any file missing from `reviewedFiles` → label the lens `partial (missed: <files>)`. Never
-      report a partial run as 0 findings.
+      `{ git diff --name-only --diff-filter=d $(git merge-base {{DEFAULT_BRANCH}} HEAD); printf '%s\n' <same files>; } | sort -u`,
+      where `<same files>` are the paths named in the `git add -N` call, without a `:(literal)`
+      prefix. Named no file → drop the `printf` term. Any file missing from `reviewedFiles` → label
+      the lens `partial (missed: <files>)`. Never report a partial run as 0 findings. List every
+      other untracked file
+      (`git ls-files --others --exclude-standard`, run after the reset) as `not uploaded: <files>`,
+      never as missed. Never `git add -N` a file only to clear a `partial`.
   - **Nuclear structural review** — if the `code-review-nuclear` skill is available, spawn a
     subagent that runs it on this session's diff (Claude Code: `Agent` tool → a subagent
     whose prompt invokes the skill against `{{DEFAULT_BRANCH}}...HEAD`). Structural /

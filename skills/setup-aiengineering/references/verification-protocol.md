@@ -194,20 +194,30 @@ until every gate passes.
     skill). Cover
     bugs, security, logic errors, race conditions, unhandled edge cases, and the project's own
     conventions.
-  - **CodeRabbit CLI** — `cr review --agent --base {{DEFAULT_BRANCH}} --include-untracked`. Collect every
-    `type: "finding"` event; wait for `type: "complete"`. Without `--include-untracked`, new
-    files are never reviewed.
+  - **CodeRabbit CLI** — `cr review --agent --base {{DEFAULT_BRANCH}}`. Collect every
+    `type: "finding"` event; wait for `type: "complete"`. After the prerequisites and before the run,
+    run `git add -N -- <file>...` in one call, naming every untracked, non-ignored file this task
+    created, so the review sees them. Give exact paths: prefix a path that holds `*`, `?` or `[`
+    with `:(literal)`. Run it alone in its own Bash call: chained with other commands, it can match
+    a permission deny rule on `git add` flags. When the run ends, `complete` or not, run
+    `git reset -q -- <same files>`, because an intent-to-add entry makes `git stash` fail. The add
+    and the reset wrap every CodeRabbit run, the re-review of files no lens saw included.
     - **Prerequisites** — `cr` on `PATH` (`which cr`) and authenticated (`cr auth status`). If either
       fails, **tell the user and skip the CodeRabbit CLI lens** — label it `skipped (CodeRabbit
       unavailable)`; never skip silently.
-    - **Untracked files leave the machine** — `--include-untracked` uploads every untracked file
-      that is not gitignored. Before the run, list them (`git ls-files --others --exclude-standard`),
-      then gitignore or move anything that must not leave the machine.
+    - **New files: named only** — of the untracked files, only those named with `git add -N` leave
+      the machine. Tracked and staged changes since `{{DEFAULT_BRANCH}}` upload too.
+      `--include-untracked` uploads every untracked file that is not gitignored, so never add that
+      flag. Never `git add -N` a secret or `.env` file.
     - **Coverage check** — compare the `reviewedFiles` list in the `complete` event with the files
       that ship:
-      `{ git diff --name-only --diff-filter=d $(git merge-base {{DEFAULT_BRANCH}} HEAD); git ls-files --others --exclude-standard; } | sort -u`.
-      Any file missing from `reviewedFiles` → label the lens `partial (missed: <files>)`. Never
-      report a partial run as 0 findings.
+      `{ git diff --name-only --diff-filter=d $(git merge-base {{DEFAULT_BRANCH}} HEAD); printf '%s\n' <same files>; } | sort -u`,
+      where `<same files>` are the paths named in the `git add -N` call, without a `:(literal)`
+      prefix. Named no file → drop the `printf` term. Any file missing from `reviewedFiles` → label
+      the lens `partial (missed: <files>)`. Never report a partial run as 0 findings. List every
+      other untracked file
+      (`git ls-files --others --exclude-standard`, run after the reset) as `not uploaded: <files>`,
+      never as missed. Never `git add -N` a file only to clear a `partial`.
   - **Nuclear structural review** — if the `code-review-nuclear` skill is available, spawn a
     subagent that runs it on this session's diff (Claude Code: `Agent` tool → a subagent
     whose prompt invokes the skill against `{{DEFAULT_BRANCH}}...HEAD`). Structural /

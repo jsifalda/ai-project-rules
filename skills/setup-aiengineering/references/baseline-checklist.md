@@ -4,7 +4,7 @@ The canonical list of AI-engineering baseline concerns this skill installs. It i
 Step 8b coverage self-audit, and it defines what each skill version contains, so re-run upgrade mode
 (Step 1) can tell an older setup what it is missing.
 
-**Skill version: v21**
+**Skill version: v22**
 
 Bump this number whenever a concern is added below (see the maintainer loop at the bottom). The
 version stamped into a repo's provenance note is compared against this number on every re-run.
@@ -52,12 +52,13 @@ first shipped in. `Since` lets re-run mode compute the delta for a repo stamped 
 | Pre-commit hook detection — a gate the tracked hook covers moves to a closing Commit gate (local commit, hooks on) instead of a duplicate manual run | inject | 2, 5 | v15 |
 | Design source of truth — `DESIGN.md` backfilled from existing UI code or authored with the user, plus a `## Design` rule block (UI repos only, else N/A) | inject + scaffold | 5b | v16 |
 | Design-in-sync gate in the verification protocol (appended only after Step 5b wrote or kept a `DESIGN.md`) | inject | 6b | v16 |
-| CodeRabbit CLI lens reviews untracked files and checks `reviewedFiles` coverage against shipped files, plus a re-review of files changed after the lenses ran | inject | 5 | v17 |
+| CodeRabbit CLI lens reviews new files and checks `reviewedFiles` coverage against shipped files, plus a re-review of files changed after the lenses ran | inject | 5 | v17 |
 | Docs gate method — grep docs for removed or renamed names, re-check every edited paragraph, current-state-only docs | inject | 5 | v18 |
 | Scoped checks while iterating, every gate once in full before presenting, lint, typecheck and tests last, after review fixes | inject | 5 | v19 |
 | Worktree Gate — every plan checks for a Claude Code worktree in a git repo, else its first step switches into a new one and runs the bootstrap | inject | 7c | v20 |
 | PRD gate runs `generate-user-scenarios` on a PRD before planning, non-blocking when the skill is absent | inject | 5 | v21 |
 | User-scenarios policy copies a PRD's scenarios with their IDs, and setup offers to seed existing PRDs | delegate → `setup-user-scenarios` | 6 | v21 |
+| CodeRabbit CLI lens marks new files intent-to-add with a named `git add -N`, then resets them, instead of `--include-untracked` | inject | 5 | v22 |
 
 ## How the self-audit uses this (Step 8b)
 

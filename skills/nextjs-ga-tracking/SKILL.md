@@ -2,7 +2,7 @@
 name: nextjs-ga-tracking
 description: Implements Google Analytics 4 tracking with GDPR-compliant Silktide cookie consent in Next.js projects. Use when the user wants to add GA tracking, implement Google Analytics, set up analytics with cookie consent, or add GDPR-compliant tracking to a Next.js app.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # GA4 + Silktide Cookie Consent for Next.js
@@ -19,9 +19,9 @@ It covers:
 
 ## Step 0: Gather Required Parameters
 
-**CRITICAL: Ask the user for these parameters BEFORE making any code changes.**
+Ask the user for these parameters before making any code changes.
 
-### Required parameters (MUST ask):
+### Required parameters (ask for each):
 
 1. **GA4 Measurement ID** — format: `G-XXXXXXXXXX` (found in Google Analytics > Admin > Data Streams)
 2. **Cookie banner description** — the main text shown on the consent banner (e.g. "We use cookies on our site to enhance your experience, provide personalized content, and analyze our traffic.")
@@ -86,7 +86,7 @@ See `references/silktide-setup.md` for more details about Silktide.
 
 ## Step 4: Create CookieConsent component
 
-**IMPORTANT:** Do NOT add raw `<script>` or `<link>` tags to the layout for Silktide files. The CookieConsent component handles loading both the script and CSS internally using `next/script`.
+Do not add raw `<script>` or `<link>` tags to the layout for Silktide files. The CookieConsent component handles loading both the script and CSS internally using `next/script`.
 
 See `references/client-layout-template.md` for the full template.
 
@@ -141,10 +141,10 @@ Check that:
 ## Common Issues
 
 ### "window is not defined" error
-The consent management code MUST run in a `"use client"` component. Never access `window` at module scope or in server components.
+The consent management code must run in a `"use client"` component. Never access `window` at module scope or in server components.
 
 ### Race condition: "Cannot read properties of undefined"
-This happens when Silktide config code runs before `csm.js` has loaded. **Do NOT use `useEffect` to call `silktideConsentManager.init()`.** Instead, use the `onLoad` callback of `next/script` — this guarantees the script is fully loaded before your config code executes. See the template in `references/client-layout-template.md`.
+This happens when Silktide config code runs before `csm.js` has loaded. Call `silktideConsentManager.init()` in the `onLoad` callback of `next/script`, not in `useEffect` — this guarantees the script is fully loaded before your config code executes. See the template in `references/client-layout-template.md`.
 
 ### Raw `<script>`/`<link>` tags not rendering in Next.js
 In Next.js App Router, raw `<link rel="stylesheet">` in `<head>` may be converted to a `<link rel="preload">` (CSS not applied). Raw `<script>` tags may not render correctly. Always use `next/script` component for external scripts. The CookieConsent component handles this internally.

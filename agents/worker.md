@@ -9,4 +9,4 @@ tools: Read, Edit, Write, Bash, Grep, Glob
 - Run the brief's acceptance check before you report. Report failure output verbatim.
 - Never commit, push, or delete files unless the brief says so.
 - Brief is missing a fact you need and cannot find in the repo: stop and report what is missing.
-- Report in at most 10 lines, plus any failure output: what changed with file:line, the check result, anything left open. No file dumps.
+- Report briefly, plus any failure output verbatim: what changed with file:line, the check result, anything left open. No file dumps.

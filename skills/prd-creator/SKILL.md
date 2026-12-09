@@ -2,7 +2,7 @@
 name: prd-creator
 description: "Generate a lean Product Requirements Document in Markdown from a feature idea through a clarifying-questions interview. Problem-first, about one page, with explicit functional requirements, scope in and out, risks and open questions, buildable by an AI agent. Saves to docs/prds/ and links it from the README. Use when turning a feature idea into a buildable spec, gathering requirements through questions, or documenting a side-project feature."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Product Requirements Document (PRD) Creator
@@ -12,7 +12,7 @@ This skill guides you through creating lean, buildable PRDs for your own side-hu
 ## Core Workflow
 
 1.  **Receive Initial Prompt**: Start with the user's brief description of the feature.
-2.  **Ask Clarifying Questions**: Before writing, you MUST ask clarifying questions to gather missing details.
+2.  **Ask Clarifying Questions**: Before writing, ask clarifying questions to gather missing details.
     - Use the guide in [references/clarifying-questions.md](references/clarifying-questions.md).
     - Provide options in lettered or numbered lists for easy user response.
     - Focus on the "what" and "why".
@@ -41,7 +41,7 @@ This skill guides you through creating lean, buildable PRDs for your own side-hu
 - **Behavior, not pixels**: Describe what the system does. Keep visual design in a mockup and link it.
 - **Success signals**: Define what "good" looks like. Add 1-2 signals only if useful. No baseline required.
 - **Target Audience**: Write so you (or an AI coding agent) can build from it. Be explicit and unambiguous.
-- **Independence**: Do NOT start implementing the feature; focus exclusively on the specification.
+- **Independence**: Write the specification only. Do not implement the feature.
 
 ## Refinement
 

@@ -30,7 +30,7 @@ Read the matching file before that work. Never preload.
 - Match effort to the request size. Add no unrequested rule, fallback or sentence.
 - Fulfill the request in full, with the follow-ups it directly implies.
 - Before you add to a doc, note, memory, plan or rule, fix or delete wrong or stale lines on that topic, except dated records. Wrong context poisons agents.
-- Confirm before a destructive, irreversible, outward-facing or shared-resource action beyond the request. Do routine, reversible steps the request implies. Asked how → explain, do not do it.
+- Confirm before a destructive, irreversible, outward-facing or shared-resource action beyond the request. Asked how → explain, do not do it.
 - Never remove code unless asked, dead code included.
 - Read the surrounding code, its tests and its config before an edit. Integrate idiomatically.
 - Before the first edit in a git repo, and right after you enter or start in a worktree, read `## Worktree entry (Claude Code)` in `rules/git-ship.md`.

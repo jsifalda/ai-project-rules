@@ -13,10 +13,10 @@ Read the matching file before that work. Never preload.
 
 | trigger | file |
 |---|---|
-| Writing, changing or running tests | `rules/testing.md` |
+| Writing, changing, running or triaging tests | `rules/testing.md` |
 | Writing, changing or reviewing code, a script or config; adding, choosing or upgrading a dependency; starting or stopping a process, server or background job | `rules/coding.md` |
 | Committing, pushing, any PR or MR work, a `glab` write, entering, starting or working in a git worktree, or a git repo's first edit | `rules/git-ship.md` |
-| Writing a doc, an ADR, a README, or a diagram | `rules/docs-diagrams.md` |
+| Writing a doc, ADR, README or diagram | `rules/docs-diagrams.md` |
 | Writing or editing an instruction file, a rule, or a `SKILL.md` | `rules/authoring.md` |
 | Starting a new app, choosing a stack or tooling, or designing a layer boundary | `rules/builder.md` |
 | Planning a task with an architectural decision or a multi-file change, or an outage recovery | `rules/planning.md` |

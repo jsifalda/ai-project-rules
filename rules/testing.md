@@ -17,6 +17,7 @@
 - Write a failing regression test before fixing a bug. Pure CSS and layout changes are exempt.
 - Keep tests isolated, deterministic, fast and specific.
 - Fix a flaky test before anything else.
+- Before you plan a fix for failing tests, give each failure its cause, and state how many of the failures the fix clears.
 
 ## Concurrent runs
 

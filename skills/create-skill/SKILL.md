@@ -3,7 +3,7 @@ name: create-skill
 description: Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Claude's capabilities with specialized knowledge, workflows, or tool integrations. Do NOT use to write a rule file, a CLAUDE.md, or a slash command, or to run an existing skill.
 license: Complete terms in LICENSE.txt
 metadata:
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Create Skill
@@ -389,6 +389,8 @@ Set `disable-model-invocation: true` to make a skill slash-only. It stays invoca
 - Heavy setup or bootstrap ops that scaffold files or mutate repo or global config (`qmd-project`, `claude-allow-home`). Check the caveat below first.
 
 Default: leave it unset so auto-invocation stays on. Most skills (writers, summarizers, generators, research, personas, modes) should auto-trigger, because that is their whole value.
+
+When you set it, also add `agents/openai.yaml` with `allow_implicit_invocation: false` as a direct child of a top-level `policy:` key, in block style. Codex ignores `disable-model-invocation`, so this file keeps the skill out of Codex's implicit list.
 
 **Never set it on a delegation target.** The flag removes the skill from the Skill tool
 completely, not only from auto-matching. Another skill that invokes it as a step then fails with

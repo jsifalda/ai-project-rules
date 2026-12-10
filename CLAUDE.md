@@ -45,7 +45,7 @@ Personal monorepo of AI-tool instructions: rules, skills, and slash commands use
 - **Skill validation**: run `python skills/create-skill/scripts/quick_validate.py --require-version skills/<your-skill>/` (drop the flag for a skill in `scripts/synced-skills.txt`) before committing — after **editing** an existing skill too, not just when adding a new one (a bad `description` most often lands via a later edit). The pre-commit hook runs the same validator on every staged `SKILL.md`, but it is per-clone (needs `bash scripts/install-hooks.sh`) and `--no-verify`-bypassable, so treat it as a backstop, not a guarantee. Parser-strictness rules to know (each silently passes Claude Code but breaks Copilot CLI):
   - `description` must not contain `": "` (colon + space) — YAML plain-scalar terminator. Use ` — ` or `, ` instead.
   - `description` must be ≤1024 chars (target ≤500).
-- **Codex parity**: keep every skill and subagent working in Codex CLI, because the sync hook also links them into `${CODEX_HOME:-~/.codex}`.
+- **Codex parity**: keep every new or edited skill or subagent working in Codex CLI, because the sync hook also links them into `${CODEX_HOME:-~/.codex}`.
   - Give each skill that sets `disable-model-invocation: true` an `agents/openai.yaml` with `allow_implicit_invocation: false` as a direct child of a top-level `policy:` key, in block style. Codex ignores the flag.
   - Give `name`, `description` and `tools` in `agents/*.md` plain one-line values, never empty or starting with `[`, `{`, `>` or `|`, and always set `description`. The Codex sync skips the agent otherwise.
   - Never hardcode a `~/.claude` path to find a skill or a shared file. Also look in `${CODEX_HOME:-~/.codex}`, or find the path at runtime.

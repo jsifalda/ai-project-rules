@@ -11,11 +11,17 @@ import sys
 MIN_SOURCES = 5
 LABELS = ["Quick answer", "Deep dive"]
 FIELDS = ["Assumptions", "Conflicting evidence", "Added queries"]
+# Keep in step with the output template in SKILL.md.
+KNOWN_LABELS = LABELS + FIELDS + [
+    "Question as researched", "What would change this answer", "Sources"]
 ANSWER_RE = re.compile(r"^ANSWER:\s*(YES|NO|NOT A YES/NO QUESTION)(?=$|[\s.,:])")
 FOOTNOTE_RE = re.compile(r"^\s*(?:[-*]\s+)?\[(\d+)\]:?\s+\S")
 PRIMARY_RE = re.compile(r"Type:\s*primary\b(?!\s+or\b)", re.I)
 LIST_RE = re.compile(r"^(\s*)(?:[-*]|\d+\.)\s+")
-LABEL_LINE_RE = re.compile(r"^\s*(?:(?:[-*]|\d+\.)\s+)?[A-Z][\w ]{0,40}:(?:\s|$)")
+LABEL_LINE_RE = re.compile(
+    r"^\s*(?:(?:[-*]|\d+\.)\s+)?(?:"
+    + "|".join(re.escape(x) for x in KNOWN_LABELS)
+    + r"):(?:\s|$)", re.I)
 
 
 def clean(line):
@@ -28,7 +34,8 @@ def heading_text(line):
 
 def field_filled(lines, label):
     """None = label missing. Text must sit after the colon, on the next line,
-    or in a list below it. Under a list-item label it must be nested deeper."""
+    or in a list below it. Text nested deeper than the label always counts.
+    Under a list-item label it must be nested deeper."""
     pat = re.compile(r"^(\s*)(?:(?:[-*]|\d+\.)\s+)?" + re.escape(label)
                      + r":\s*(.*)$", re.I)
     for i, raw in enumerate(lines):
@@ -38,11 +45,13 @@ def field_filled(lines, label):
         if m.group(2).strip():
             return True
         j = next((k for k in range(i + 1, len(lines)) if lines[k].strip()), None)
-        if j is None or LABEL_LINE_RE.match(clean(lines[j])):
+        if j is None:
             return False
         nxt = clean(lines[j])
-        if LIST_RE.match(clean(raw)):
-            return indent(nxt) > len(m.group(1))
+        if indent(nxt) > len(m.group(1)):
+            return True
+        if LABEL_LINE_RE.match(nxt) or LIST_RE.match(clean(raw)):
+            return False
         return bool(LIST_RE.match(nxt)) or j == i + 1
     return None
 

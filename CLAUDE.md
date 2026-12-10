@@ -25,7 +25,7 @@ Personal monorepo of AI-tool instructions: rules, skills, and slash commands use
 - **Canonical hook script**, in this repo: `skills/setup-skills-autorefresh/scripts/sync-skills.js`. It symlinks every skill from the **source folders passed as arguments** (first one wins on a name conflict) into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/`, and prunes removed ones.
 - **Install/register on a machine** with the `setup-skills-autorefresh` skill: `bash skills/setup-skills-autorefresh/scripts/install.sh [--codex] <skills-dir> [<skills-dir> ...]`. That bakes the source folders into the hook command in `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`, or with `--codex` in `${CODEX_HOME:-~/.codex}/hooks.json`. The first source wins on a name conflict. A re-run rewrites the whole command, so pass every source each time.
 - **Codex CLI** is a second target. `sync-skills.js --target codex` symlinks skills into `${CODEX_HOME:-~/.codex}/skills/` and writes `agents/*.md` as `${CODEX_HOME:-~/.codex}/agents/*.toml`. The installer with `--codex` registers the hook in `${CODEX_HOME:-~/.codex}/hooks.json`.
-- The Codex sync warns about each skill with `disable-model-invocation: true` and no `allow_implicit_invocation: false` under `policy:` in its `<skill>/agents/openai.yaml`, because Codex ignores that flag.
+- The Codex sync warns about each skill with `disable-model-invocation: true` and no `allow_implicit_invocation: false` as a direct child of a top-level `policy:` key in its `<skill>/agents/openai.yaml`, because Codex ignores that flag.
 - **Copilot CLI** uses a parallel script at `~/.copilot/hooks/sync-skills.js` that copies (not symlinks, due to a Copilot CLI bug) skills into `~/.copilot/skills/`.
 - The hook also symlinks `agents/*.md` (custom subagents) into `${CLAUDE_CONFIG_DIR:-~/.claude}/agents/`.
 - The hook script is the source of truth — read it for sync behaviour.
@@ -45,6 +45,11 @@ Personal monorepo of AI-tool instructions: rules, skills, and slash commands use
 - **Skill validation**: run `python skills/create-skill/scripts/quick_validate.py --require-version skills/<your-skill>/` (drop the flag for a skill in `scripts/synced-skills.txt`) before committing — after **editing** an existing skill too, not just when adding a new one (a bad `description` most often lands via a later edit). The pre-commit hook runs the same validator on every staged `SKILL.md`, but it is per-clone (needs `bash scripts/install-hooks.sh`) and `--no-verify`-bypassable, so treat it as a backstop, not a guarantee. Parser-strictness rules to know (each silently passes Claude Code but breaks Copilot CLI):
   - `description` must not contain `": "` (colon + space) — YAML plain-scalar terminator. Use ` — ` or `, ` instead.
   - `description` must be ≤1024 chars (target ≤500).
+- **Codex parity**: keep every skill and subagent working in Codex CLI, because the sync hook also links them into `${CODEX_HOME:-~/.codex}`.
+  - Give each skill that sets `disable-model-invocation: true` an `agents/openai.yaml` with `allow_implicit_invocation: false` as a direct child of a top-level `policy:` key, in block style. Codex ignores the flag.
+  - Give `name`, `description` and `tools` in `agents/*.md` plain one-line values, never empty or starting with `[`, `{`, `>` or `|`, and always set `description`. The Codex sync skips the agent otherwise.
+  - Never hardcode a `~/.claude` path to find a skill or a shared file. Also look in `${CODEX_HOME:-~/.codex}`, or find the path at runtime.
+  - Name a Codex fallback, or write that the step needs Claude Code, wherever a skill calls a Claude-only tool.
 - **Rule files** use `type: "always_apply"` frontmatter when meant to load on every session.
 - **Gemini commands** are `.toml` with `description` and `prompt` fields. Use `{{args}}` for user-supplied input.
 - **README lists are manually maintained — keep them in sync.** There is no generator — drift only stays out if every skill/command change touches the README too.
@@ -167,7 +172,8 @@ Don't bypass — fix the source. Replace the leaked value with a placeholder, en
 
 - `bash scripts/check-universality.sh <changed paths>` → must exit 0.
 - `python skills/create-skill/scripts/quick_validate.py --require-version skills/<name>/` → must pass, for every touched skill. Drop the flag for a skill in `scripts/synced-skills.txt`.
-- Both scripts already exist in this repo. Reuse them — never reimplement the checks.
+- `CODEX_HOME="$(mktemp -d)" node skills/setup-skills-autorefresh/scripts/sync-skills.js --target codex "$PWD/skills" 2>&1` → prints a `Synced` line and no `WARNING`, `CONFLICT` or `Error:` line, when the diff touches a `SKILL.md` frontmatter, an `agents/openai.yaml` or `agents/*.md`.
+- These scripts already exist in this repo. Reuse them — never reimplement the checks.
 
 ### Step 2 — review lenses (run every lens that fires, in parallel, against the dirty working tree)
 

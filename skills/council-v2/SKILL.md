@@ -1,9 +1,9 @@
 ---
 name: council-v2
 disable-model-invocation: true
-description: "Run a question, idea or decision through named AI advisors who answer independently, then a chairman synthesizes one verdict. Slash-only, invoke with /council-v2. Seats include First Principles, Contrarian, Outsider, Expansionist, Founder, plus persona-stanier for people, teams, org and process questions and persona-levelsio for solo products, shipping and pricing. Do NOT use for factual lookups, single-answer questions, trivial decisions or trivial decisions without a real tradeoff."
+description: "Run a question, idea or decision through named AI advisors who answer independently, then a chairman synthesizes one verdict. Slash-only, invoke with /council-v2. Seats include First Principles, Contrarian, Outsider, Expansionist, Founder, plus persona-stanier for people, teams, org and process questions and persona-levelsio for solo products, shipping and pricing. Do NOT use for factual lookups, single-answer questions, or trivial decisions without a real tradeoff."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # LLM Council v2
@@ -59,12 +59,12 @@ Do not resolve these tensions at spawn time. Let them collide and let the chairm
 The seats that delegate to other skills each need an absolute path to read. Resolve it **once** here in the main agent and inject the resolved path into every advisor sub-agent prompt — don't make each sub-agent re-derive it.
 
 ```bash
-for d in "$(dirname "$(realpath SKILL.md)")/.." ~/.claude/skills ~/.copilot/skills; do
+for d in "$(dirname "$(realpath SKILL.md)")/.." ~/.claude/skills "${CODEX_HOME:-$HOME/.codex}/skills" ~/.copilot/skills; do
   [ -f "$d/persona-levelsio/SKILL.md" ] && SKILLS_DIR="$d" && break
 done
 ```
 
-This order survives all three layouts: the source repo, the symlink sync into `~/.claude/skills/`, and Copilot's copy-based sync into `~/.copilot/skills/`.
+This order covers the source repo, the symlink syncs into `~/.claude/skills/` and `~/.codex/skills/`, and Copilot's copy-based sync into `~/.copilot/skills/`.
 
 **If no candidate resolves:** say so plainly in the output, then fall back to running each delegating seat **inline from its description in this file**. Degrade the seat, never fail the whole council.
 

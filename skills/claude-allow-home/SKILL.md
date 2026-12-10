@@ -3,7 +3,7 @@ name: claude-allow-home
 disable-model-invocation: true
 description: "Mark a folder as trusted in Claude Code by setting hasTrustDialogAccepted in ~/.claude.json, skipping the trust prompt, useful for fresh servers and non-interactive runs. Use when the user asks to \"trust this folder in Claude Code\", \"skip the trust dialog\", \"allow my home folder\", \"make /root trusted\", \"pre-trust a directory\", or invokes /claude-allow-home. Do NOT use to change tool permissions, allowlists, env vars, hooks or other settings (use update-config)."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## What this does

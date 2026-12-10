@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
-// sync-skills.js — SessionStart hook that auto-syncs Claude Code skills.
+// sync-skills.js — SessionStart hook that auto-syncs Claude Code (or Codex CLI) skills.
 // Scans the source directory(ies) given as CLI args for skill folders (each
 // containing SKILL.md) and creates directory symlinks in ${CLAUDE_CONFIG_DIR:-~/.claude}/skills/.
 // It also links *.md files from each source's sibling agents/ folder into .../agents/.
+// With --target codex it syncs into ${CODEX_HOME:-~/.codex}, agents become .toml (see lib/codex.js).
 //
 // Usage:
-//   node sync-skills.js <skills-dir> [<skills-dir> ...]
+//   node sync-skills.js [--target claude|codex] <skills-dir> [<skills-dir> ...]
 //
 // The source folder is configured by the setup-skills-autorefresh installer,
 // which bakes it into the SessionStart hook command in ${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json.
@@ -19,24 +20,22 @@
 
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
+const { parseArgs, resolveBase, syncCodexAgents, warnMissingPolicy } = require('./lib/codex');
 
-const envConfigDir = process.env.CLAUDE_CONFIG_DIR;
-const CONFIG_BASE =
-  envConfigDir && path.isAbsolute(envConfigDir) ? envConfigDir : path.join(os.homedir(), '.claude');
+const args = parseArgs(process.argv.slice(2));
+if (args.error !== undefined) {
+  console.error(`[sync-skills] Unknown --target ${args.error}`);
+  process.exit(0); // A hook must never fail the session
+}
+const CODEX = args.target === 'codex';
+const CONFIG_BASE = resolveBase(args.target);
 const SKILLS_DIR = path.join(CONFIG_BASE, 'skills');
 const COMMANDS_DIR = path.join(CONFIG_BASE, 'commands');
 const AGENTS_DIR = path.join(CONFIG_BASE, 'agents');
 
-if (envConfigDir && !path.isAbsolute(envConfigDir)) {
-  console.error(
-    `[sync-skills] WARNING: CLAUDE_CONFIG_DIR is not absolute (${envConfigDir}), using ${CONFIG_BASE}`
-  );
-}
-
 // Source directory(ies) — passed as CLI args by the registered hook command.
 // Resolved to absolute paths so the created symlinks always have stable targets.
-const SOURCES = process.argv.slice(2).map((p) => path.resolve(p));
+const SOURCES = args.sources.map((p) => path.resolve(p));
 
 if (SOURCES.length === 0) {
   console.error(
@@ -280,10 +279,11 @@ function syncSkills() {
 
   let agents = 0;
   try {
-    agents = syncAgents();
+    agents = CODEX ? syncCodexAgents(SOURCES, AGENTS_DIR) : syncAgents();
   } catch (err) {
     console.error(`[sync-skills] WARNING: agent sync failed: ${err.message}`);
   }
+  if (CODEX) warnMissingPolicy(skillMap);
   const total = skillMap.size;
   const failedNote = failed > 0 ? `, ${failed} failed` : '';
   console.log(
@@ -292,7 +292,7 @@ function syncSkills() {
 }
 
 try {
-  migrateLegacyCommands();
+  if (!CODEX) migrateLegacyCommands();
   syncSkills();
 } catch (err) {
   console.error(`[sync-skills] Error: ${err.message}`);

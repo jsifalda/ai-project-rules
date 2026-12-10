@@ -7,7 +7,8 @@ const os = require('os');
 
 const MARKER = '# managed-by: sync-skills';
 const WRITE_TOOLS = ['Edit', 'MultiEdit', 'Write', 'NotebookEdit'];
-const POLICY_LINE = /^\s*allow_implicit_invocation:\s*(false|"false"|'false')(\s+#.*)?\s*$/m;
+const POLICY_KEY = /^(policy|"policy"|'policy'):\s*(#.*)?$/;
+const POLICY_LINE = /^(\s+)allow_implicit_invocation:\s*(false|"false"|'false')(\s+#.*)?\s*$/;
 // The line parser cannot read YAML block scalars, flow lists or block lists (an empty value).
 // Skip such an agent instead of writing a wrong one.
 const UNPARSED_VALUE = /^(?:[>|[{]|$)/;
@@ -196,31 +197,59 @@ function syncCodexAgents(sources, agentsDir) {
   return stems.size;
 }
 
-function hasPolicy(file) {
+// 'missing' (no file), 'ok' (allow_implicit_invocation: false is a direct child of a
+// top-level policy: key) or 'no-policy'. A flat or deeper key does not count, Codex ignores it.
+// Block style only: a flow mapping such as `policy: {...}` reads as 'no-policy'.
+function policyState(file) {
+  let text;
   try {
-    return POLICY_LINE.test(fs.readFileSync(file, 'utf8'));
+    text = fs.readFileSync(file, 'utf8');
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
-    return false;
+    return 'missing';
   }
+  let inPolicy = false;
+  let childIndent = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.trim() === '' || /^\s*#/.test(line)) continue;
+    if (!/^\s/.test(line)) {
+      inPolicy = POLICY_KEY.test(line);
+      childIndent = null;
+      continue;
+    }
+    if (!inPolicy) continue;
+    const indent = line.match(/^\s*/)[0].length;
+    if (childIndent === null) childIndent = indent; // The first child sets the indent of the mapping
+    const m = line.match(POLICY_LINE);
+    if (m && m[1].length === childIndent) return 'ok';
+  }
+  return 'no-policy';
 }
 
 // skillMap: name -> absolute source skill dir.
 function warnMissingPolicy(skillMap) {
-  const names = [];
+  const missing = [];
+  const noPolicy = [];
   for (const [name, dir] of skillMap) {
     try {
       const { meta } = splitFrontmatter(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'));
-      if (meta['disable-model-invocation'] === 'true' && !hasPolicy(path.join(dir, 'agents', 'openai.yaml'))) {
-        names.push(name);
-      }
+      if (meta['disable-model-invocation'] !== 'true') continue;
+      const state = policyState(path.join(dir, 'agents', 'openai.yaml'));
+      if (state === 'missing') missing.push(name);
+      else if (state === 'no-policy') noPolicy.push(name);
     } catch (err) {
       console.error(`[sync-skills] WARNING: cannot read SKILL.md of ${name}: ${err.message}`);
     }
   }
-  if (names.length > 0) {
+  const suffixFor = (names) => `so Codex can invoke them implicitly: ${[...names].sort().join(', ')}`;
+  if (missing.length > 0) {
     console.error(
-      `[sync-skills] WARNING: ${names.length} skill(s) set disable-model-invocation without agents/openai.yaml, so Codex can invoke them implicitly: ${names.sort().join(', ')}`
+      `[sync-skills] WARNING: ${missing.length} skill(s) set disable-model-invocation without agents/openai.yaml, ${suffixFor(missing)}`
+    );
+  }
+  if (noPolicy.length > 0) {
+    console.error(
+      `[sync-skills] WARNING: ${noPolicy.length} skill(s) set disable-model-invocation, but agents/openai.yaml has no allow_implicit_invocation: false under policy:, ${suffixFor(noPolicy)}`
     );
   }
 }

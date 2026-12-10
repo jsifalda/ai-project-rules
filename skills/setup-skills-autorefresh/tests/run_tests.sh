@@ -129,10 +129,10 @@ find "$CH/agents" -name '*.md' | grep -q . && { echo "FAIL codex: .md agent entr
 grep -q 'WARNING: 1 skill(s) set disable-model-invocation without agents/openai.yaml.*: dmi' "$D/cx.err" || { echo "FAIL codex: missing-policy warning for dmi absent"; ok=1; }
 mkdir -p "$XSRC/dmi/agents"; printf 'policy:\n' > "$XSRC/dmi/agents/openai.yaml"
 HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1.err"
-grep -q 'without agents/openai.yaml.*: dmi' "$D/cx1.err" || { echo "FAIL codex: openai.yaml without allow_implicit_invocation false silenced the warning"; ok=1; }
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1.err" || { echo "FAIL codex: openai.yaml without allow_implicit_invocation false silenced the warning"; ok=1; }
 printf 'policy:\n  allow_implicit_invocation: true\n' > "$XSRC/dmi/agents/openai.yaml"
 HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1b.err"
-grep -q 'without agents/openai.yaml.*: dmi' "$D/cx1b.err" || { echo "FAIL codex: allow_implicit_invocation true silenced the warning"; ok=1; }
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1b.err" || { echo "FAIL codex: allow_implicit_invocation true silenced the warning"; ok=1; }
 printf 'policy:\n  allow_implicit_invocation: "false"\n' > "$XSRC/dmi/agents/openai.yaml"
 HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1c.err"
 grep -q 'disable-model-invocation' "$D/cx1c.err" && { echo "FAIL codex: quoted false not accepted as policy"; ok=1; }
@@ -141,7 +141,23 @@ HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx
 grep -q 'disable-model-invocation' "$D/cx1e.err" && { echo "FAIL codex: single-quoted false not accepted as policy"; ok=1; }
 printf 'policy:\n  allow_implicit_invocation: false#x\n' > "$XSRC/dmi/agents/openai.yaml"
 HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1d.err"
-grep -q 'without agents/openai.yaml.*: dmi' "$D/cx1d.err" || { echo "FAIL codex: false#x accepted as policy"; ok=1; }
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1d.err" || { echo "FAIL codex: false#x accepted as policy"; ok=1; }
+printf 'allow_implicit_invocation: false\n' > "$XSRC/dmi/agents/openai.yaml"
+HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1f.err"
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1f.err" || { echo "FAIL codex: flat top-level allow_implicit_invocation false accepted as policy"; ok=1; }
+printf 'policy:\n  other:\n    allow_implicit_invocation: false\n' > "$XSRC/dmi/agents/openai.yaml"
+HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1g.err"
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1g.err" || { echo "FAIL codex: nested allow_implicit_invocation false accepted as policy"; ok=1; }
+grep -q 'without agents/openai.yaml' "$D/cx1g.err" && { echo "FAIL codex: present openai.yaml reported as missing"; ok=1; }
+printf 'policy:\n  x: 1\nother:\n  allow_implicit_invocation: false\n' > "$XSRC/dmi/agents/openai.yaml"
+HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1h.err"
+grep -q 'has no allow_implicit_invocation: false under policy:.*: dmi' "$D/cx1h.err" || { echo "FAIL codex: key under another top-level key accepted as policy"; ok=1; }
+printf '"policy": # c\n  # note\n  allow_implicit_invocation: false\n' > "$XSRC/dmi/agents/openai.yaml"
+HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1i.err"
+grep -q 'disable-model-invocation' "$D/cx1i.err" && { echo "FAIL codex: quoted policy key with comments not accepted"; ok=1; }
+printf "'policy':\r\n  allow_implicit_invocation: false\r\n" > "$XSRC/dmi/agents/openai.yaml"
+HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx1j.err"
+grep -q 'disable-model-invocation' "$D/cx1j.err" && { echo "FAIL codex: single-quoted policy key with CRLF not accepted"; ok=1; }
 printf 'policy:\n  allow_implicit_invocation: false # keep\n' > "$XSRC/dmi/agents/openai.yaml"
 HOME="$FH" CODEX_HOME="$CH" node "$S" --target codex "$XSRC" >/dev/null 2>"$D/cx2.err"
 grep -q 'disable-model-invocation' "$D/cx2.err" && { echo "FAIL codex: policy warning still printed with openai.yaml"; ok=1; }

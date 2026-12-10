@@ -101,8 +101,9 @@ whatever folders you point it at.
   required. A relative value makes the sync use `~/.codex` and print a warning, while the installer still edits the relative path.
 - **Codex invocation policy**. Codex ignores `disable-model-invocation`. Add `<skill>/agents/openai.yaml`
   with `policy:` and `  allow_implicit_invocation: false` to keep a skill out of Codex's
-  implicit invocation list. Explicit invocation still works. The Codex sync prints one warning that
-  lists each skill with `disable-model-invocation: true` and no such policy line in its own `<skill>/agents/openai.yaml`.
+  implicit invocation list. Explicit invocation still works. The Codex sync warns about each skill
+  with `disable-model-invocation: true` and no such policy line in its own `<skill>/agents/openai.yaml`.
+  A missing file and a file with no such line under `policy:` get separate warnings.
 - **Rollback**. Restore `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json.bak` or
   `${CODEX_HOME:-~/.codex}/hooks.json.bak`, or delete the `sync-skills.js` entry from
   `hooks.SessionStart`.

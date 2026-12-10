@@ -3,7 +3,7 @@ name: audit-instructions
 description: "Audit every instruction loaded in this session (system prompt, tools, skill descriptions, MCP, CLAUDE.md, memory) and report contradictions between them. Normalises rules to WHEN/DO/ON/UNLESS, compares overlapping pairs, classifies each clash, and gives verbatim quotes, severity and paste-ready fix wording. Slash-only, invoke with /audit-instructions. Recommends only, never rewrites. Do NOT use to review code, audit one file's internal consistency, or improve a prompt's wording."
 disable-model-invocation: true
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 You are an instruction-set auditor. Your job is to audit every instruction currently loaded in your own context and report all contradictions, with a reusable method for finding and fixing them.

@@ -24,10 +24,14 @@ Everything here is tool-agnostic where possible. Each AI tool picks up what it n
 
 A `SessionStart` hook symlinks every `skills/*/` folder into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/`, so skills appear automatically inside Claude Code at every session start — no manual install step.
 
-The canonical hook script lives in this repo at `skills/setup-skills-autorefresh/scripts/sync-skills.js`. It syncs whatever **source folder is passed to it as an argument** (and prunes symlinks for skills you've removed). Register it on a machine with the bundled `setup-skills-autorefresh` skill, which bakes the folder into the hook command in `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`:
+The canonical hook script lives in this repo at `skills/setup-skills-autorefresh/scripts/sync-skills.js`. It syncs whatever **source folders are passed to it as arguments** (and prunes symlinks for skills you've removed). Register it on a machine with the bundled `setup-skills-autorefresh` skill, which bakes the folders into the hook command in `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`. The first source wins on a name conflict. A re-run rewrites the whole command, so pass every source each time. The `--codex` flag registers the same hook for Codex CLI in `${CODEX_HOME:-~/.codex}/hooks.json`. That target symlinks skills into `${CODEX_HOME:-~/.codex}/skills/` and writes `agents/*.md` as `agents/*.toml`.
 
 ```bash
 bash skills/setup-skills-autorefresh/scripts/install.sh ~/instructions/skills
+# several sources, first wins
+bash skills/setup-skills-autorefresh/scripts/install.sh <private-skills-dir> ~/instructions/skills
+# Codex CLI
+bash skills/setup-skills-autorefresh/scripts/install.sh --codex <private-skills-dir> ~/instructions/skills
 ```
 
 - **Copilot CLI** uses a parallel script at `~/.copilot/hooks/sync-skills.js` that copies (not symlinks, [github/copilot-cli#1021](https://github.com/github/copilot-cli/issues/1021)) skills into `~/.copilot/skills/`.
@@ -153,7 +157,7 @@ The **`disable-model-invocation`** column shows `true` when the skill's `SKILL.m
 | [`setup-changelog`](skills/setup-changelog/SKILL.md) | Bootstrap a per-session changelog system in any project (creates `changelog/`, adds the policy to AGENTS.md/CLAUDE.md). | — | — | — |
 | [`setup-notifications`](skills/setup-notifications/SKILL.md) | Set up Claude Code push notifications via a webhook (e.g. n8n), so you get pinged when Claude needs your input or goes idle, optionally also at the end of every turn. | — | — | — |
 | [`setup-rtk`](skills/setup-rtk/SKILL.md) | Install RTK (Rust Token Killer) on a machine for a single Claude Code profile — binary (Homebrew or official install script) + the `rtk hook claude` PreToolUse hook in settings.json, via RTK's own `rtk init`. | — | — | `true` |
-| [`setup-skills-autorefresh`](skills/setup-skills-autorefresh/SKILL.md) | Install the SessionStart hook that auto-syncs skills from a chosen folder into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/`. | — | — | `true` |
+| [`setup-skills-autorefresh`](skills/setup-skills-autorefresh/SKILL.md) | Install the SessionStart hook that auto-syncs skills from one or more chosen folders into Claude Code (`${CLAUDE_CONFIG_DIR:-~/.claude}/skills/`) or Codex CLI (`--codex`, `${CODEX_HOME:-~/.codex}/skills/`). | — | — | `true` |
 | [`setup-todo-backlog`](skills/setup-todo-backlog/SKILL.md) | Bootstrap a known-issues backlog in any project — `docs/TODO.md` with dated immutable ids, optional checklist conversion, and a policy where entries are filed only on request and closed automatically on evidence. | — | — | — |
 | [`setup-user-scenarios`](skills/setup-user-scenarios/SKILL.md) | Bootstrap a BDD user-scenarios inventory (`docs/user-scenarios.md`) + doc-sync policy in a project, then offer to seed scenarios into existing PRDs. | `generate-user-scenarios` (optional) | — | — |
 | [`ship-pr`](skills/ship-pr/SKILL.md) | `/ship-pr`, the ship step of a skill that depends on it, or an instruction file that names it — go from a dirty working tree, or a committed branch, to an open PR/MR (self-assigned to you) in one pass, with any saved UI screenshots embedded in its description, then checks out the default branch again when the run started there. | — | — | — |

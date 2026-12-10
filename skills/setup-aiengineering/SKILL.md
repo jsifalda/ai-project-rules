@@ -3,7 +3,7 @@ name: setup-aiengineering
 disable-model-invocation: true
 description: "Bootstrap AI-engineering practices in any repo. Injects agent-instruction policy blocks (verification gates, git policy, file organization, PRD gate) into AGENTS.md or CLAUDE.md, writes DESIGN.md, delegates to setup-adrs, setup-changelog, setup-user-scenarios and setup-todo-backlog, and scaffolds a worktree hook. Use when the user says \"set up ai engineering\" or runs /setup-aiengineering. Do NOT use to author one ADR or changelog entry, or set up one sub-system (call that setup skill)."
 metadata:
-  version: "1.8"
+  version: "1.9"
 ---
 
 # Setup AI Engineering

@@ -4,7 +4,7 @@ description: Model a system that moves between states as a TLA+ spec, explore ev
 license: MIT
 disable-model-invocation: true
 metadata:
-  version: "1.0"
+  version: "1.1"
   upstream: "https://github.com/backnotprop/pstack"
 ---
 

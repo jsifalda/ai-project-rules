@@ -3,7 +3,7 @@ name: goal-breakdown
 description: "Break a big finite goal or project into a sharp end state, ordered milestones and one-day tasks with a single next action. Use when the user wants to decompose or plan a project, asks 'where do I start', says 'make a plan to achieve X', 'turn this goal into tasks', or is stuck on a big goal. Also continues a plan ('continue', 're-plan'). Finite projects only. Do NOT use for ongoing habits with no finish line, scheduling, summarising, or distilling notes."
 disable-model-invocation: true
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Goal Breakdown

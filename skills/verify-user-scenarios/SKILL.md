@@ -3,7 +3,7 @@ name: verify-user-scenarios
 description: "Drive a project's documented user scenarios through a real browser with Playwright MCP and report what broke. Writes a test plan, seeds the local database, runs each scenario against a dev server it starts, and judges each pass, fail, gap, drift or blocked with a screenshot. Never auto-fixes or files backlog entries. Use when the user types /verify-user-scenarios or asks to QA the documented scenarios. Do NOT use to write e2e test files, check one change, or run an existing suite."
 disable-model-invocation: true
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Verify User Scenarios — drive the documented scenarios through a real browser

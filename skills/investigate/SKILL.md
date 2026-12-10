@@ -5,7 +5,7 @@ description: >-
 disable-model-invocation: true
 argument-hint: "[question or problem to investigate]"
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Investigate

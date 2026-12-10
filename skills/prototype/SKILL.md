@@ -3,7 +3,7 @@ name: prototype
 description: Build a throwaway prototype to flesh out a design — a runnable terminal app for state/business-logic questions, or several radically different UI variations toggleable from one route.
 disable-model-invocation: true
 metadata:
-  version: "1.0"
+  version: "1.1"
   upstream: "https://github.com/mattpocock/skills"
 ---
 

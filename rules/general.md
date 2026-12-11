@@ -115,7 +115,7 @@ Changed functionality → update its tests. New functionality → write tests.
 - Fix each defect the run finds that no ask-first rule gates. Flag the rest.
 - Apply it to every task with an observable outcome: code, config, a script, a skill, a rule, a workflow.
 - Read-only work is exempt from the end-to-end run, not from the critique below.
-- Before you present any deliverable for review, read-only ones included, critique it against the user's goal. Report its weak points before what passed.
+- Before you report any task done, read-only work included, critique the deliverable against the user's goal.
 - Pick the domain's own check: a command, the test suite, a browser, a phone simulator.
 - A rendered UI changes and a safe local fixture-data render exists → also screenshot each changed view, at desktop and mobile width when responsive.
 - Save screenshots to `$(git rev-parse --git-path ui-screenshots)/`, or to the scratchpad outside a git repo, and copy in any screenshot a tool saved elsewhere.
@@ -125,5 +125,5 @@ Changed functionality → update its tests. New functionality → write tests.
 - Never touch real user data, send a message, write to an external service, or run a destructive, paid or other production action.
 - Check a skill, rule or instruction file with a fresh agent on a sample request within these safe checks.
 - Only an unsafe check exists → do not run it. Report `e2e: n/a (unsafe, <what stays unverified>)` and hand the user the exact command.
-- Report one line: `e2e: <check> → <observed result>`, or `e2e: n/a (<reason>, <what stays unverified>)`.
+- Report two lines: `e2e: <check> → <observed result>` or `e2e: n/a (<reason>, <what stays unverified>)`, then `critique: <weak points, or none>, then <what passed>`.
 - Took screenshots → add a `screenshots:` line with each path.

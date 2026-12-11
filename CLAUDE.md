@@ -234,7 +234,7 @@ Print one block covering:
 - Per-lens finding counts by severity — by confidence for the prompt-audit lens — or `skipped (<reason>)`, or `partial (missed: <files>)` for a CodeRabbit run that missed files.
 - Each finding's verdict — `fixed`, `rejected (reason)`, or `waiting on you`. A rejection states its reason; never leave one invisible.
 - What was auto-fixed.
-- The `e2e:` line from Phase 4 of `rules/general.md`, plus its `screenshots:` line when there is one.
+- The `e2e:` and `critique:` lines from Phase 4 of `rules/general.md`, plus its `screenshots:` line when there is one.
 - What is waiting on the user.
 
 ## Changelog

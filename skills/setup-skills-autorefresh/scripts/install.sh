@@ -94,11 +94,16 @@ elif pgrep -x claude >/dev/null 2>&1; then
   echo "warning: a 'claude' process is running — restart it after this so the change isn't overwritten." >&2
 fi
 
+# Hooks run under /bin/sh with the launcher's PATH, which may lack an nvm-managed node.
+# Load nvm only when node is not already on PATH. Export NVM_DIR first, because nvm.sh
+# cannot find its own directory when dash sources it.
+NODE_PREFIX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; . "$NVM_DIR/nvm.sh"; }; '
+
 # 4. Idempotent merge: drop any existing sync-skills entry, add the current one.
 #    Sources arrive as positional args, and node builds the command string.
-HOOK="$HOOK" SETTINGS="$SETTINGS" TARGET_FLAG="$TARGET_FLAG" node - "${ABS_SOURCES[@]}" <<'NODE'
+HOOK="$HOOK" SETTINGS="$SETTINGS" TARGET_FLAG="$TARGET_FLAG" PREFIX="$NODE_PREFIX" node - "${ABS_SOURCES[@]}" <<'NODE'
 const fs = require('fs');
-const { HOOK, SETTINGS, TARGET_FLAG } = process.env;
+const { HOOK, SETTINGS, TARGET_FLAG, PREFIX } = process.env;
 const sources = process.argv.slice(2);
 
 const raw = fs.readFileSync(SETTINGS, 'utf8').trim();
@@ -128,7 +133,7 @@ if (!group) { group = { hooks: [] }; sessionStart.push(group); }
 const target = TARGET_FLAG ? ` --target ${TARGET_FLAG}` : '';
 group.hooks.push({
   type: 'command',
-  command: `node "${HOOK}"${target}` + sources.map((s) => ` "${s}"`).join(''),
+  command: PREFIX + `node "${HOOK}"${target}` + sources.map((s) => ` "${s}"`).join(''),
   timeout: 15,
   statusMessage: 'Syncing skills...',
 });
@@ -165,7 +170,7 @@ if [ "$CODEX" -eq 0 ]; then
 fi
 
 # 7. Report.
-CMD="node \"$HOOK\""
+CMD="${NODE_PREFIX}node \"$HOOK\""
 [ "$CODEX" -eq 1 ] && CMD="$CMD --target codex"
 for s in "${ABS_SOURCES[@]}"; do CMD="$CMD \"$s\""; done
 echo

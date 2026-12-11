@@ -3,7 +3,7 @@ name: setup-skills-autorefresh
 disable-model-invocation: true
 description: "Set up auto-refresh syncing of agent skills into Claude Code or Codex CLI. Registers a SessionStart hook (Claude settings.json, or Codex hooks.json with --codex) that symlinks skill folders from one or more sources into skills/ and prunes removed ones. Asks for the sources if none given. Use when the user says \"set up skills auto-refresh\", \"install the skills sync hook\", or runs /setup-skills-autorefresh. Do NOT use for unrelated settings.json changes or one-off manual skill copying."
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 ## What this does
@@ -27,7 +27,7 @@ whatever folders you point it at.
 
 ## Prerequisite
 
-- `node` (the hook is a Node script).
+- `node`, from PATH or from nvm (the hook is a Node script). The hook command falls back to `${NVM_DIR:-~/.nvm}/nvm.sh` when the agent's PATH has no `node`, as with an agent started outside an interactive shell.
 - The folders you want to sync, each holding `<skill>/SKILL.md` subdirectories.
 
 ## Steps
@@ -72,7 +72,7 @@ whatever folders you point it at.
    Then restart Claude Code or Codex CLI. The skills under your folders load automatically.
    Claude Code also shows the "Syncing skills..." status at session start.
    Codex CLI runs a new or changed hook only after you trust it. Open `/hooks` in Codex and
-   trust the `sync-skills.js` entry. Do this again after each re-run that changes the source list.
+   trust the `sync-skills.js` entry. Do this again after each re-run that changes the hook command, such as a new source list or an installer update.
 
 ## Notes
 

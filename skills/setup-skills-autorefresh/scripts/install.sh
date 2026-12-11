@@ -95,9 +95,10 @@ elif pgrep -x claude >/dev/null 2>&1; then
 fi
 
 # Hooks run under /bin/sh with the launcher's PATH, which may lack an nvm-managed node.
-# Load nvm only when node is not already on PATH. Export NVM_DIR first, because nvm.sh
-# cannot find its own directory when dash sources it.
-NODE_PREFIX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; . "$NVM_DIR/nvm.sh"; }; '
+# Load nvm only when node is not already on PATH and nvm.sh exists, so a host with no nvm
+# still fails with a plain "node: not found". Export NVM_DIR first, because nvm.sh cannot
+# find its own directory when dash sources it.
+NODE_PREFIX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"; }; '
 
 # 4. Idempotent merge: drop any existing sync-skills entry, add the current one.
 #    Sources arrive as positional args, and node builds the command string.

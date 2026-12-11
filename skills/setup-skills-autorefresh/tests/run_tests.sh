@@ -219,7 +219,7 @@ LINKS=$(find "$r/cfg" -type l | while read -r l; do echo "$l -> $(readlink "$l")
 
 # Installer: single source, several sources, invalid source, Codex hooks.json. Temp HOME and config dirs only.
 I="$(pwd)/scripts/install.sh"; IH="$D/inst-home"; mkdir -p "$IH"
-PFX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; . "$NVM_DIR/nvm.sh"; }; '
+PFX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"; }; '
 IA="$D/inst/a"; IB="$D/inst/b"; mkdir -p "$IA/ska" "$IB/skb"
 printf -- '---\nname: ska\ndescription: t\n---\n' > "$IA/ska/SKILL.md"
 printf -- '---\nname: skb\ndescription: t\n---\n' > "$IB/skb/SKILL.md"
@@ -264,21 +264,21 @@ NH="$D/nvm-home"; mkdir -p "$NH/.nvm/fakebin"
 printf '[ -n "${NVM_DIR-}" ] || return 1\ntouch "$HOME/sourced"\nPATH="$NVM_DIR/fakebin:$PATH"\n' > "$NH/.nvm/nvm.sh"
 printf '#!/bin/sh\necho STUB-NODE\nexit 0\n' > "$NH/.nvm/fakebin/node"; chmod +x "$NH/.nvm/fakebin/node"
 NCMD=$(node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(c.hooks.SessionStart.flatMap((g)=>g.hooks).find((h)=>h.command.includes("sync-skills.js")).command)' "$ICFG/settings.json")
-if [ -n "$(env -i PATH=/usr/bin:/bin /bin/sh -c 'command -v node')" ]; then
-  echo "SKIP installer: nvm fallback check (a node exists in /usr/bin or /bin)"
-else
-  NOUT=$(env -i HOME="$NH" PATH=/usr/bin:/bin /bin/sh -c "$NCMD" 2>&1)
-  case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command does not fall back to nvm when node is off PATH"; ok=1;; esac
-fi
+# A PATH that holds only touch, which the stub nvm.sh needs, so a distro node cannot hide the fallback.
+NP="$D/no-node-bin"; mkdir -p "$NP"; ln -s "$(command -v touch)" "$NP/touch"
+NOUT=$(env -i HOME="$NH" PATH="$NP" /bin/sh -c "$NCMD" 2>&1)
+case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command does not fall back to nvm when node is off PATH: $NOUT"; ok=1;; esac
 rm -f "$NH/sourced"
 env -i HOME="$NH" PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" /bin/sh -c "$NCMD" >/dev/null 2>&1
 [ -e "$NH/sourced" ] && { echo "FAIL installer: nvm.sh sourced although node is on PATH"; ok=1; }
 # NVM_DIR overrides $HOME/.nvm.
-if [ -z "$(env -i PATH=/usr/bin:/bin /bin/sh -c 'command -v node')" ]; then
-  EH="$D/empty-home"; mkdir -p "$EH"
-  NOUT=$(env -i HOME="$EH" NVM_DIR="$NH/.nvm" PATH=/usr/bin:/bin /bin/sh -c "$NCMD" 2>&1)
-  case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command ignores NVM_DIR"; ok=1;; esac
-fi
+EH="$D/empty-home"; mkdir -p "$EH"
+NOUT=$(env -i HOME="$EH" NVM_DIR="$NH/.nvm" PATH="$NP" /bin/sh -c "$NCMD" 2>&1)
+case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command ignores NVM_DIR: $NOUT"; ok=1;; esac
+# No node and no nvm: the hook fails with a plain "node: not found", not an nvm.sh error.
+NOUT=$(env -i HOME="$EH" PATH="$NP" /bin/sh -c "$NCMD" 2>&1); NRC=$?
+case "$NOUT" in *nvm.sh*) echo "FAIL installer: no-nvm error names nvm.sh: $NOUT"; ok=1;; esac
+[ "$NRC" -eq 127 ] || { echo "FAIL installer: no-nvm exit code is $NRC, not 127"; ok=1; }
 
 [ $ok -eq 0 ] && echo "ALL TESTS PASS"
 exit $ok

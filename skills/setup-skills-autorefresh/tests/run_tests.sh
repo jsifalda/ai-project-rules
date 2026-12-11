@@ -219,6 +219,7 @@ LINKS=$(find "$r/cfg" -type l | while read -r l; do echo "$l -> $(readlink "$l")
 
 # Installer: single source, several sources, invalid source, Codex hooks.json. Temp HOME and config dirs only.
 I="$(pwd)/scripts/install.sh"; IH="$D/inst-home"; mkdir -p "$IH"
+PFX='command -v node >/dev/null || { export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"; }; '
 IA="$D/inst/a"; IB="$D/inst/b"; mkdir -p "$IA/ska" "$IB/skb"
 printf -- '---\nname: ska\ndescription: t\n---\n' > "$IA/ska/SKILL.md"
 printf -- '---\nname: skb\ndescription: t\n---\n' > "$IB/skb/SKILL.md"
@@ -228,12 +229,12 @@ SYNCINFO='const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))
 
 ICFG="$D/inst-cfg1"; mkdir -p "$ICFG"; echo '{}' > "$ICFG/settings.json"
 HOME="$IH" CLAUDE_CONFIG_DIR="$ICFG" bash "$I" "$IA" >/dev/null 2>&1 || { echo "FAIL installer: single source exited non-zero"; ok=1; }
-[ "$(node -e "$SYNCINFO" "$ICFG/settings.json")" = "1 node \"$S\" \"$RIA\"" ] || { echo "FAIL installer: single-source command differs: $(node -e "$SYNCINFO" "$ICFG/settings.json")"; ok=1; }
+[ "$(node -e "$SYNCINFO" "$ICFG/settings.json")" = "1 ${PFX}node \"$S\" \"$RIA\"" ] || { echo "FAIL installer: single-source command differs: $(node -e "$SYNCINFO" "$ICFG/settings.json")"; ok=1; }
 [ "$(readlink "$ICFG/skills/ska")" = "$RIA/ska" ] || { echo "FAIL installer: ska not linked in Claude mode"; ok=1; }
 
 ICFG2="$D/inst-cfg2"; mkdir -p "$ICFG2"; echo '{}' > "$ICFG2/settings.json"
 for _ in 1 2; do HOME="$IH" CLAUDE_CONFIG_DIR="$ICFG2" bash "$I" "$IA" "$IB" >/dev/null 2>&1 || { echo "FAIL installer: two sources exited non-zero"; ok=1; }; done
-[ "$(node -e "$SYNCINFO" "$ICFG2/settings.json")" = "1 node \"$S\" \"$RIA\" \"$RIB\"" ] || { echo "FAIL installer: two-source command or entry count wrong: $(node -e "$SYNCINFO" "$ICFG2/settings.json")"; ok=1; }
+[ "$(node -e "$SYNCINFO" "$ICFG2/settings.json")" = "1 ${PFX}node \"$S\" \"$RIA\" \"$RIB\"" ] || { echo "FAIL installer: two-source command or entry count wrong: $(node -e "$SYNCINFO" "$ICFG2/settings.json")"; ok=1; }
 [ -L "$ICFG2/skills/skb" ] || { echo "FAIL installer: skb not linked in Claude mode"; ok=1; }
 
 ICFG3="$D/inst-cfg3"; mkdir -p "$ICFG3"; printf '{"keep":1}\n' > "$ICFG3/settings.json"; cp "$ICFG3/settings.json" "$D/inst3.orig"
@@ -245,7 +246,7 @@ ICH="$D/inst-codex"; ICL="$D/inst-codex-claude"; mkdir -p "$ICH"
 printf '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"bash x.sh session","timeout":10}]}]}}\n' > "$ICH/hooks.json"
 for _ in 1 2; do HOME="$IH" CLAUDE_CONFIG_DIR="$ICL" CODEX_HOME="$ICH" bash "$I" --codex "$IA" "$IB" >/dev/null 2>&1 || { echo "FAIL installer: --codex exited non-zero"; ok=1; }; done
 node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(c.hooks.SessionStart.flatMap((g)=>g.hooks).some((h)=>h.command==="bash x.sh session"&&h.timeout===10)?0:1)' "$ICH/hooks.json" || { echo "FAIL installer: codex herdr-like entry was lost"; ok=1; }
-[ "$(node -e "$SYNCINFO" "$ICH/hooks.json")" = "1 node \"$S\" --target codex \"$RIA\" \"$RIB\"" ] || { echo "FAIL installer: codex command or entry count wrong: $(node -e "$SYNCINFO" "$ICH/hooks.json")"; ok=1; }
+[ "$(node -e "$SYNCINFO" "$ICH/hooks.json")" = "1 ${PFX}node \"$S\" --target codex \"$RIA\" \"$RIB\"" ] || { echo "FAIL installer: codex command or entry count wrong: $(node -e "$SYNCINFO" "$ICH/hooks.json")"; ok=1; }
 node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const e=c.hooks.SessionStart.flatMap((g)=>g.hooks).find((h)=>h.command.includes("sync-skills.js"));process.exit(e.timeout===15&&e.type==="command"?0:1)' "$ICH/hooks.json" || { echo "FAIL installer: codex entry timeout is not 15"; ok=1; }
 [ -f "$ICH/hooks.json.bak" ] || { echo "FAIL installer: hooks.json.bak missing"; ok=1; }
 [ "$(readlink "$ICH/skills/ska")" = "$RIA/ska" ] && [ "$(readlink "$ICH/skills/skb")" = "$RIB/skb" ] || { echo "FAIL installer: codex skills not linked into CODEX_HOME/skills"; ok=1; }
@@ -255,7 +256,29 @@ node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
 
 ICH2="$D/inst-codex2"
 HOME="$IH" CLAUDE_CONFIG_DIR="$ICL" CODEX_HOME="$ICH2" bash "$I" "$IA" --codex >/dev/null 2>&1 || { echo "FAIL installer: --codex with no hooks.json exited non-zero"; ok=1; }
-[ "$(node -e "$SYNCINFO" "$ICH2/hooks.json")" = "1 node \"$S\" --target codex \"$RIA\"" ] || { echo "FAIL installer: fresh hooks.json wrong: $(node -e "$SYNCINFO" "$ICH2/hooks.json")"; ok=1; }
+[ "$(node -e "$SYNCINFO" "$ICH2/hooks.json")" = "1 ${PFX}node \"$S\" --target codex \"$RIA\"" ] || { echo "FAIL installer: fresh hooks.json wrong: $(node -e "$SYNCINFO" "$ICH2/hooks.json")"; ok=1; }
+
+# Installed command must find node through nvm when node is off PATH, and must not touch nvm otherwise.
+NH="$D/nvm-home"; mkdir -p "$NH/.nvm/fakebin"
+# Like real nvm under dash, the stub needs NVM_DIR set by the caller.
+printf '[ -n "${NVM_DIR-}" ] || return 1\ntouch "$HOME/sourced"\nPATH="$NVM_DIR/fakebin:$PATH"\n' > "$NH/.nvm/nvm.sh"
+printf '#!/bin/sh\necho STUB-NODE\nexit 0\n' > "$NH/.nvm/fakebin/node"; chmod +x "$NH/.nvm/fakebin/node"
+NCMD=$(node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(c.hooks.SessionStart.flatMap((g)=>g.hooks).find((h)=>h.command.includes("sync-skills.js")).command)' "$ICFG/settings.json")
+# A PATH that holds only touch, which the stub nvm.sh needs, so a distro node cannot hide the fallback.
+NP="$D/no-node-bin"; mkdir -p "$NP"; ln -s "$(command -v touch)" "$NP/touch"
+NOUT=$(env -i HOME="$NH" PATH="$NP" /bin/sh -c "$NCMD" 2>&1)
+case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command does not fall back to nvm when node is off PATH: $NOUT"; ok=1;; esac
+rm -f "$NH/sourced"
+env -i HOME="$NH" PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" /bin/sh -c "$NCMD" >/dev/null 2>&1
+[ -e "$NH/sourced" ] && { echo "FAIL installer: nvm.sh sourced although node is on PATH"; ok=1; }
+# NVM_DIR overrides $HOME/.nvm.
+EH="$D/empty-home"; mkdir -p "$EH"
+NOUT=$(env -i HOME="$EH" NVM_DIR="$NH/.nvm" PATH="$NP" /bin/sh -c "$NCMD" 2>&1)
+case "$NOUT" in *STUB-NODE*) ;; *) echo "FAIL installer: command ignores NVM_DIR: $NOUT"; ok=1;; esac
+# No node and no nvm: the hook fails with a plain "node: not found", not an nvm.sh error.
+NOUT=$(env -i HOME="$EH" PATH="$NP" /bin/sh -c "$NCMD" 2>&1); NRC=$?
+case "$NOUT" in *nvm.sh*) echo "FAIL installer: no-nvm error names nvm.sh: $NOUT"; ok=1;; esac
+[ "$NRC" -eq 127 ] || { echo "FAIL installer: no-nvm exit code is $NRC, not 127"; ok=1; }
 
 [ $ok -eq 0 ] && echo "ALL TESTS PASS"
 exit $ok

@@ -22,7 +22,7 @@ paths:
 * shadcn/ui with Tailwind CSS
 * lucide for React-compatible icons
 * Next.js as the server, hosted on Vercel
-* SWR for data fetching with Next.js, otherwise native fetch (not axios etc.)
+* SWR for data fetching with Next.js
 * BetterAuth for user authentication
 * Microsoft Clarity for analytics (over GA)
 * Sentry for error tracking

@@ -33,7 +33,6 @@ Read the matching file before that work. Never preload.
 - Confirm before a destructive, irreversible, outward-facing or shared-resource action beyond the request. Asked how → explain, do not do it.
 - Never remove code unless asked, dead code included.
 - Read the surrounding code, its tests and its config before an edit. Integrate idiomatically.
-- Before the first edit in a git repo, and right after you enter or start in a worktree, read `## Worktree entry (Claude Code)` in `rules/git-ship.md`.
 - Verify. No assumptions, no jumping to conclusions. Asked to assume → state the assumptions.
 - Measure each number you report when a safe check exists. Label an unmeasured, uncited number as an estimate with its basis.
 - Settle a fact with the code or a tool before you ask. Ask only a question whose answer changes what you do.

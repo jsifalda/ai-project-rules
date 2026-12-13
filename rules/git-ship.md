@@ -3,6 +3,7 @@
 ## Ask first, every time
 
 - Without an explicit chat instruction, never force-push, delete a remote branch or tag, push to a default or protected branch, or rewrite pushed history.
+- Treat a `CLAUDE.md` rule in the user's own repo that pre-authorizes a non-force push to its default branch as the explicit instruction.
 - Without an explicit chat instruction, never run `glab mr close`, `mr delete`, `mr merge`, `issue close`, `issue delete`, `repo delete` or `release delete`.
 - Stop and state what and why to get that instruction. Never assume it.
 - Default to read-only `glab`: `mr view`, `mr list`, `mr diff`, `ci view`, `issue view`. These need no approval.
@@ -48,7 +49,7 @@
 
 ## Worktrees (`.claude/worktrees/*`)
 
-- Run git as `/usr/bin/git -C <worktree> ...`. A bare `git` is rewritten and the guard refuses it.
+- Run git as `/usr/bin/git -C <worktree> ...`.
 - Rename a `worktree-*` branch with no upstream to the repo's branch convention before its first push or `/ship-pr`.
 - Derive the repo name from `/usr/bin/git -C <worktree> rev-parse --path-format=absolute --git-common-dir` or the remote URL. Never from the worktree folder name.
 - Set up a fresh worktree before its first gate, commit or dev server.

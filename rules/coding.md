@@ -32,7 +32,7 @@
 
 - TypeScript for new code where possible.
 - Prefer immutable data: `const`, `readonly`. Interfaces for data structures.
-- Strict types, zero `any`. No `ts-nocheck`, no `ts-ignore`.
+- Strict types, zero `any`. Never add `ts-nocheck` or `ts-ignore`.
 - Run the project's own `tsc --noEmit`. Fix every type error.
 - Run `npx` only for a binary the project already depends on. An `npx` fetch is an install under `general.md` `# RESTRICTIONS`.
 - Run locally with `node --import=tsx ...`. Build production with `tsc`.

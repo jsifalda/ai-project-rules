@@ -3,7 +3,7 @@
 ## Ask first, every time
 
 - Without an explicit chat instruction, never force-push, delete a remote branch or tag, push to a default or protected branch, or rewrite pushed history.
-- Treat a rule in a `CLAUDE.md` of my own repo that pre-authorizes a push to its default branch as the explicit instruction.
+- Treat a `CLAUDE.md` rule in the user's own repo that pre-authorizes a non-force push to its default branch as the explicit instruction.
 - Without an explicit chat instruction, never run `glab mr close`, `mr delete`, `mr merge`, `issue close`, `issue delete`, `repo delete` or `release delete`.
 - Stop and state what and why to get that instruction. Never assume it.
 - Default to read-only `glab`: `mr view`, `mr list`, `mr diff`, `ci view`, `issue view`. These need no approval.

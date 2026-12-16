@@ -1,8 +1,8 @@
 ---
 name: merge
-description: "Bring the current branch up to date with the remote default branch and push to the branch's own PR or MR. Fetches, merges (never rebases), resolves conflicts, runs the project's verification gates, pushes only the current branch. Works in worktrees, GitHub and GitLab. Use when the user types /merge, or says merge main into this branch, sync this branch with main. Do NOT use to open a PR (ship-pr), merge a PR into main, rebase, squash, force-push, or switch branches."
+description: Merge the remote default branch into the current branch and push to its own PR or MR, never rebase. Use for /merge, 'merge main into this branch', 'sync this branch with main'. Do NOT use to open a PR (offer /ship-pr).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Merge

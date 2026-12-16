@@ -1,8 +1,8 @@
 ---
 name: ship-pr
-description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry points are the literal slash command `/ship-pr`, the ship step of a skill declaring `ship-pr` as a dependency, or an instruction file, job brief or schedule prompt that names `/ship-pr`. Phrasing like \"ship this\" or any paraphrase is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Ships a dirty tree or a branch ahead of default to an open, self-assigned PR (GitHub) or MR (GitLab), deriving names from repo conventions. Do NOT use to only commit, edit PRs, force-push, or tag."
+description: RESTRICTED-INVOCATION skill, do NOT auto-trigger. Only entry points are the literal `/ship-pr`, the ship step of a skill that declares `ship-pr` as a dependency, or an instruction file, job brief or schedule prompt naming `/ship-pr`. Phrasing like ship this is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Opens a self-assigned PR or MR.
 metadata:
-  version: "2.10"
+  version: "2.11"
 ---
 
 # Ship PR

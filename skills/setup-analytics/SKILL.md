@@ -1,8 +1,8 @@
 ---
 name: setup-analytics
-description: "Provision Microsoft Clarity and Google Analytics 4 for the current project in the user's logged-in browser through the claude-in-chrome extension, then install both tags with a consent banner. Shows one plan table and acts only after approval. Use when the user asks to set up analytics, or create a GA4 property or Clarity project. Do NOT use to read analytics data, for a code-only install with a known ID (use microsoft-clarity or nextjs-ga-tracking), or for GA4 user access."
+description: "Provision Microsoft Clarity and Google Analytics 4 for the project through the logged-in browser, then install both tags with a consent banner. Use for set up analytics, create a GA4 property or Clarity project. Do NOT use to read analytics data."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Setup Analytics

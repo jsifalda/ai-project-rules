@@ -1,10 +1,9 @@
 ---
 name: rephrase
-description: >-
-  Restates in your own words what you think the user's goals are and what problem they are trying to solve, as a finished statement with no confirmation question, and lists at the end any assumptions it made. Use when the user types /rephrase, asks what you think they want, asks you to restate their goal, or a calling skill needs that restatement. Do NOT use to reword, rewrite or polish text, such as "rephrase this" or "say it differently", use rewrite.
+description: Restate the user's goals and problem in your own words, with assumptions listed. Use for /rephrase, what do you think I want, restate my goal. Do NOT use to reword text like rephrase this (use rewrite).
 license: "MIT, Copyright (c) 2026 Lauren Tan"
 metadata:
-  version: "1.2"
+  version: "1.3"
   upstream: "https://github.com/cursor/plugins"
 ---
 

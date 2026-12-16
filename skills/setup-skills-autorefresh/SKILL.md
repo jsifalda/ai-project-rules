@@ -1,9 +1,9 @@
 ---
 name: setup-skills-autorefresh
 disable-model-invocation: true
-description: "Set up auto-refresh syncing of agent skills into Claude Code or Codex CLI. Registers a SessionStart hook (Claude settings.json, or Codex hooks.json with --codex) that symlinks skill folders from one or more sources into skills/ and prunes removed ones. Asks for the sources if none given. Use when the user says \"set up skills auto-refresh\", \"install the skills sync hook\", or runs /setup-skills-autorefresh. Do NOT use for unrelated settings.json changes or one-off manual skill copying."
+description: "Set up a SessionStart hook that symlinks agent skills from sources into Claude Code or Codex CLI skills/. Use for set up skills auto-refresh, install the skills sync hook, /setup-skills-autorefresh. Do NOT use for one-off skill copying."
 metadata:
-  version: "1.4"
+  version: "1.5"
 ---
 
 ## What this does

@@ -1,9 +1,9 @@
 ---
 name: qmd-project
 disable-model-invocation: true
-description: "Turn the current folder into a local on-device qmd knowledge base, a private semantic index over its nested .md files. Sets up a folder-scoped qmd MCP server, an auto-reindex-on-session-start hook and a folder CLAUDE.md. Use when the user says \"index this folder for qmd\", \"make this folder a qmd project\", \"set up local qmd search here\" or /qmd-project. Do NOT use to search an already-indexed folder (just query it) or to add a folder to the global qmd index."
+description: "Turn the current folder into a local qmd knowledge base with folder MCP server, reindex hook and CLAUDE.md. Use for index this folder for qmd, make this a qmd project, /qmd-project. Do NOT use to search an indexed folder."
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # qmd-project

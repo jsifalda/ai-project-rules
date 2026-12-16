@@ -1,8 +1,8 @@
 ---
 name: landing-page-viral-grill
-description: "Audit a landing page against a fixed viral checklist, one verdict per check with quoted evidence, then grill the gaps and plan fixes. Pricing, positioning and founder-visibility checks go to a grill-me interview, never scored from markup. Emits a gap report and a fix plan for confirmed gaps, no composite score. Use for \"audit my landing page for virality\", \"run the viral checklist\", \"grill my landing page\". Do NOT use for conversion optimization, SEO, accessibility, or writing new copy."
+description: "Audit a landing page against a fixed viral checklist with quoted evidence, then grill the gaps and plan fixes. Use for audit my landing page for virality, run the viral checklist. Do NOT use for writing copy (use landing-page-copy)."
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Landing Page Viral Grill

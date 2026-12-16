@@ -1,8 +1,8 @@
 ---
 name: microsoft-clarity
-description: Implement Microsoft Clarity analytics tracking in Next.js applications. Use when user wants to add Microsoft Clarity, set up heatmaps and session recordings, add analytics tracking to a Next.js app, or integrate Clarity for user behavior insights.
+description: Add Microsoft Clarity analytics to a Next.js App Router app. Use for 'add Clarity', heatmaps, session recordings, or user behavior analytics in Next.js. Do NOT use for GA4 (use nextjs-ga-tracking).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Microsoft Clarity

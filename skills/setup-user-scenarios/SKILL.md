@@ -1,8 +1,8 @@
 ---
 name: setup-user-scenarios
-description: "Bootstrap a BDD user-scenarios inventory in any project. Creates docs/user-scenarios.md with Conventions, domain prefixes and a Coverage Matrix, injects a doc-sync policy into AGENTS.md or CLAUDE.md, then offers to generate scenarios into PRDs under docs/prds/ via generate-user-scenarios. Use when the user asks to \"set up user scenarios\", \"bootstrap a user-scenarios doc\". Do NOT use for one-off scenario edits, e2e test generation, changelog setup, or PRD breakdown."
+description: Bootstrap a BDD user-scenarios doc (docs/user-scenarios.md) and a doc-sync policy in a project. Use for set up user scenarios, bootstrap user scenarios. Do NOT use for one-off scenario edits (use generate-user-scenarios).
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # User Scenarios Setup

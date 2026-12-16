@@ -1,8 +1,8 @@
 ---
 name: better-plan
-description: "Chained planning workflow, raw request to hardened, cost-routed plan. Sharpens the request via prompt-enhancer, plans in plan mode, stress-tests via grill-me (grill-with-docs for an ADR, PRD or domain-model change), routes tasks to the cheapest capable model via op, then ships via ship-pr. Use when the user types /better-plan, or asks to plan, grill, route and ship in one pass. Do NOT use for a quick one-off plan, to only grill a plan, or to only route a plan."
+description: Chained planning workflow, raw request to hardened, cost-routed plan, then ship. Use for /better-plan, or plan, grill, route and ship in one pass. Do NOT use for a quick one-off plan, or to only grill a plan (use grill-me).
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Better Plan — build, grill, route, execute, in one pass

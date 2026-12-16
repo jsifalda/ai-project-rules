@@ -1,8 +1,8 @@
 ---
 name: brainstorm
-description: Generate many distinct ideas for any problem, then shortlist the best. Use when the user says brainstorm, ideas for, ideate, what could I do about X, or explore options. Do NOT use to judge one idea (use council-v2), attack a plan (use grill-me), or plan execution (use goal-breakdown).
+description: Generate many distinct ideas for any problem, then shortlist the best. Use for brainstorm, ideas for, ideate, what could I do about X, explore options. Do NOT use to judge one idea (use council) or attack a plan (use grill-me).
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Brainstorm

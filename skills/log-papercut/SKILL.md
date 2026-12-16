@@ -1,8 +1,8 @@
 ---
 name: log-papercut
-description: File a short papercut report when a skill, tool, CLI or doc gives friction — 3+ failed tries at one step, a listed flag the tool rejects, exit 0 on an error, a query that finds nothing it should, or a wrong doc. Fire and forget, then carry on. Do NOT use for bugs in the user's own product code or for feature requests.
+description: File a short papercut report on skill, tool, CLI or doc friction such as 3+ failed tries, a rejected flag or a wrong doc, then carry on. Do NOT use for bugs in the user product code or feature requests.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Log a papercut

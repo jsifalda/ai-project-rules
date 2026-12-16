@@ -1,9 +1,9 @@
 ---
 name: parallel-lanes
-description: "Turn a specification (PRD, spec, RFC, ticket set, or any document with scenarios or requirements) into a plan for running coding agents in parallel without two editing one file. Cuts lanes with exclusive file ownership, checks scenario coverage, and validates the plan with a bundled script. Use when the user types /parallel-lanes or asks to split a spec for parallel agents. Do NOT use to implement or dispatch workers, route models (use op), or slice into tickets."
+description: Turn a spec (PRD, RFC, ticket set) into a plan for parallel coding agents with exclusive file ownership per lane. Use for /parallel-lanes or 'split this spec for parallel agents'. Do NOT use for a PRD task list (use generate-prd-tasks) or to implement.
 argument-hint: "spec path, URL or text [--max-agents N]"
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Parallel lanes

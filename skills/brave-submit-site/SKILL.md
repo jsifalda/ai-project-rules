@@ -1,9 +1,9 @@
 ---
 name: brave-submit-site
 disable-model-invocation: true
-description: "Submit a website URL or domain to Brave Search for indexing or re-fetching through search.brave.com/submit-url. Confirms Success, handles several sites per run. Slash-only, invoke with /brave-submit-site. Use when the user asks to submit a site to Brave, get a domain indexed in Brave, re-crawl a page in Brave, or says their site is missing from Brave. Do NOT use for Google Search Console, Bing, IndexNow, other engines, SEO audits, sitemaps, or running a Brave query."
+description: Submit a site URL or domain to Brave Search for indexing or re-crawl. Slash-only, /brave-submit-site. Use for submit to Brave, get indexed in Brave, site missing from Brave. Do NOT use for Google, Bing or IndexNow.
 metadata:
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Brave Submit Site

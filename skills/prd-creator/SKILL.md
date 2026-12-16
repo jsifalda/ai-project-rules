@@ -1,8 +1,8 @@
 ---
 name: prd-creator
-description: "Generate a lean Product Requirements Document in Markdown from a feature idea through a clarifying-questions interview. Problem-first, about one page, with explicit functional requirements, scope in and out, risks and open questions, buildable by an AI agent. Saves to docs/prds/ and links it from the README. Use when turning a feature idea into a buildable spec, gathering requirements through questions, or documenting a side-project feature."
+description: "Write a lean one-page PRD in Markdown from a feature idea through a clarifying-questions interview, saved to docs/prds/. Use for 'write a PRD', 'spec this feature', gathering requirements for a side-project feature."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Product Requirements Document (PRD) Creator

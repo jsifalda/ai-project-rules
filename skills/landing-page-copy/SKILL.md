@@ -1,8 +1,8 @@
 ---
 name: landing-page-copy
-description: "Write a landing page from a product description (generate mode) or improve an existing page from pasted markdown, a file path or a URL (improve mode). Both run a scored loop against a conversion blueprint until it converges. Use when the user asks to write or create a landing page, LP copy, sales page, or to improve, audit or score one. Do NOT use for virality audits (use landing-page-viral-grill), SEO, or accessibility review."
+description: "Write a landing page from a product description, or improve an existing page from markdown, a file or a URL. Use for write a landing page, LP copy, sales page, audit or score a page. Do NOT use for virality (use landing-page-viral-grill)."
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Landing Page Copy

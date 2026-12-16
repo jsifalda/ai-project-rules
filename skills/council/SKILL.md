@@ -1,8 +1,8 @@
 ---
 name: council
-description: "Run a question, idea or decision through a council of AI advisors who analyze it independently, peer-review anonymously, and synthesize a verdict. TRIGGERS — 'council this', 'run the council', 'war room this', 'pressure-test this', 'stress-test this', 'debate this'. With a real tradeoff — 'should I X or Y', 'is this the right move', 'I'm torn between'. Do NOT trigger on simple yes/no questions, factual lookups, or casual 'should I' without a meaningful tradeoff."
+description: Run a question, idea or decision through a council of AI advisors who answer independently, peer-review, and give a verdict. Use for council this, pressure-test this, is this idea any good, should I X or Y. Do NOT use for facts or a yes/no with no tradeoff.
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # LLM Council

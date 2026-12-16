@@ -1,8 +1,8 @@
 ---
 name: distill-insight
-description: "Turn session failures into one reusable rule. Groups session failures by shared root cause, drafts one checkable rule plus its early trigger, tests it against every failure, and picks the save target by scope. Saves nothing until the user approves the exact text. Use when the user types /distill-insight, corrects the agent, or a failure repeats. Do NOT use to review the whole agent environment, audit instructions (audit-instructions), or summarise."
+description: Turn session failures into one reusable, checkable rule, saved only after the user approves the text. Use for /distill-insight, when the user corrects the agent, or a failure repeats. Do NOT use to audit instructions (suggest /audit-instructions).
 metadata:
-  version: "1.4"
+  version: "1.5"
 ---
 
 # Distill Insight

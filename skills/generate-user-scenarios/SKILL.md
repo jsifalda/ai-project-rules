@@ -1,8 +1,8 @@
 ---
 name: generate-user-scenarios
-description: "Derive BDD user scenarios in Given, When, Then form from a PRD, and write them into the PRD as a User Scenarios section. Covers stories, edge cases and failure paths, maps every requirement, builds dated domain IDs, never edits docs/user-scenarios.md. Use when the user types /generate-user-scenarios or asks for BDD scenarios. Do NOT use to bootstrap an inventory, verify in a browser, write test code, or break a PRD into tasks."
+description: Derive BDD Given, When, Then user scenarios from a PRD and write them into it. Use for /generate-user-scenarios, "BDD scenarios". Do NOT use to write test code or break a PRD into tasks (use generate-prd-tasks).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Generate User Scenarios

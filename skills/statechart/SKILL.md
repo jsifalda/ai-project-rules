@@ -1,10 +1,10 @@
 ---
 name: statechart
-description: Model a system that moves between states as a TLA+ spec, explore every reachable state, check each rule, and draw a Mermaid statechart with the shortest path to each broken rule. Publishes the chart and report as a page. Use for /statechart, or to show a bug as a path through states. Do NOT use for a plain flowchart or sequence diagram with no rules to check, or for a model too large to explore without a model checker.
+description: Model a system of states as a TLA+ spec, explore every reachable state, and draw a Mermaid statechart with the shortest path to each broken rule. Use for /statechart. Do NOT use for a plain flowchart or sequence diagram.
 license: MIT
 disable-model-invocation: true
 metadata:
-  version: "1.1"
+  version: "1.2"
   upstream: "https://github.com/backnotprop/pstack"
 ---
 

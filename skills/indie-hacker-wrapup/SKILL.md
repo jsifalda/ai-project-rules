@@ -1,8 +1,8 @@
 ---
 name: indie-hacker-wrapup
-description: "End-of-session ritual that mines the conversation for X/Twitter-worthy takeaways and drafts a build-in-public post. Runs directly, scores candidates against a resonance bar, filters employer-confidential content, never forces a post, tracks angles already pitched. Use when you type /indie-hacker-wrapup, or say wrap up this session, session takeaways for twitter. Do NOT use for general prose writing, summarising a session into notes, or inventing posts not grounded in what happened."
+description: "End-of-session ritual that mines the conversation for takeaways and drafts a build-in-public X post, or nothing if none is worth it. Use for /indie-hacker-wrapup, wrap up this session. Do NOT use for general prose writing."
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Indie Hacker Wrapup

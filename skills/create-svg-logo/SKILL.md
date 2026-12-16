@@ -1,8 +1,8 @@
 ---
 name: create-svg-logo
-description: Create professional SVG logos from descriptions and design specifications. Generates multiple logo variations with different layouts, styles, and concepts. Produces scalable vector graphics that can be used directly or exported to PNG. Use this skill when users ask to create logos, brand identities, icons, or visual marks for their designs. Do NOT use for general-purpose images like banners, cards, OG images, hero graphics, or posters, and not for raster formats or photo editing.
+description: Create SVG logos with several variations from a brand description. Use for "make a logo", "design an icon", "brand mark". Do NOT use for banners, cards or OG images (use create-svg-image), or raster and photo work.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # SVG Logo Designer

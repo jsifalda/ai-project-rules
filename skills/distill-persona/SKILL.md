@@ -1,8 +1,8 @@
 ---
 name: distill-persona
-description: "Distill a leader's worldview from interview transcripts into a reusable advisor persona, producing principles and role markdowns and a CLAUDE.md snippet. Use when the user says \"distill a persona from these transcripts\", \"build a leader's advisor persona\", \"create an advisor role from a leader's talks\". Do NOT use to summarise an article or note (use summarise-text or summarise-url), improve a prompt (prompt-enhancer), customer personas, or fetching transcripts."
+description: Distill a leader's worldview from interview transcripts into an advisor persona with principles, a role file and a CLAUDE.md snippet. Use for "distill a persona", "build an advisor from these talks". Do NOT use to summarise text (use summarise-text).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Distill Persona

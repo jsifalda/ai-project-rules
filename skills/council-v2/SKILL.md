@@ -1,9 +1,9 @@
 ---
 name: council-v2
 disable-model-invocation: true
-description: "Run a question, idea or decision through named AI advisors who answer independently, then a chairman synthesizes one verdict. Slash-only, invoke with /council-v2. Seats include First Principles, Contrarian, Outsider, Expansionist, Founder, plus persona-stanier for people, teams, org and process questions and persona-levelsio for solo products, shipping and pricing. Do NOT use for factual lookups, single-answer questions, or trivial decisions without a real tradeoff."
+description: Run a decision through named AI advisors, then a chairman gives one verdict. Slash-only, /council-v2. Do NOT use for factual lookups, single-answer questions or trivial choices without a real tradeoff (use council for auto-trigger).
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # LLM Council v2

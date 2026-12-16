@@ -1,8 +1,8 @@
 ---
 name: prompt-enhancer
-description: Transform simple prompts into high-quality, structured prompts that produce better AI results. Use when the user wants to improve a prompt, make it more effective, optimize prompt quality, or enhance prompt clarity. Triggers on requests like "enhance this prompt", "make this prompt better", "optimize this prompt", "improve my prompt", or when the user pastes a prompt and wants it refined.
+description: Turn a simple prompt into a better structured one. Use for enhance this prompt, make this prompt better, improve my prompt, optimize this prompt, or a pasted prompt to refine.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Prompt Enhancer

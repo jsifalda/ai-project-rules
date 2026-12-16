@@ -1,8 +1,8 @@
 ---
 name: highlight-key-takeaways
-description: Highlight the most important takeaways and key learnings inside an Obsidian note by wrapping them in `==text==` (Obsidian highlight syntax). Edits the note in place. Use when the user asks to "highlight key takeaways", "highlight key learnings", "mark the important parts", "find and highlight main points in a note", or similar. Requires a note/file name as input.
+description: Highlight key takeaways in an Obsidian note by wrapping them in ==text==, editing in place. Use for highlight key takeaways, highlight key learnings, mark the important parts. Needs a note name.
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Highlight Key Takeaways

@@ -1,8 +1,8 @@
 ---
 name: setup-changelog
-description: Bootstrap a per-session changelog system in any project. Creates changelog/ directory, adds policy to AGENTS.md or CLAUDE.md, and optionally freezes an existing changelog.md. Use when setting up changelogs, initializing project change tracking, or the user mentions "changelog setup". Do NOT use to write one changelog entry in a project that already has the system.
+description: Bootstrap a per-session changelog system in a project, with changelog/ folder and an agent policy. Use for changelog setup, set up changelogs, project change tracking. Do NOT use to write one entry in a project that has the system.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Changelog Setup

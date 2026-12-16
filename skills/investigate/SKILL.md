@@ -1,11 +1,11 @@
 ---
 name: investigate
 description: >-
-  Read-only investigation mode for a question or problem. Changes no source file, version-control state, database or remote service, verifies each finding end to end with a command that can disprove it, and reports the answer first with evidence. Use when the user types /investigate. Do NOT use to fix, implement or plan a change, for design history or rationale (use why), or for a code walkthrough by reading (use how).
+  Read-only investigation of a question or problem that changes nothing, verifies findings with a command, and reports the answer with evidence. Use for /investigate. Do NOT use to fix or plan a change, or for history (use why).
 disable-model-invocation: true
 argument-hint: "[question or problem to investigate]"
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Investigate

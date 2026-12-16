@@ -1,8 +1,8 @@
 ---
 name: setup-adrs
-description: "Bootstrap an ADR system in a project by creating an ADR directory with a template and seed record, scaffolding ARCHITECTURE.md, and injecting a when-to-create-an-ADR policy into AGENTS.md or CLAUDE.md. Use when setting up ADRs, adding architecture decision records, scaffolding ADR tracking, initializing decision logging, or when the user mentions \"setup adrs\". Do NOT use to write one ADR (copy the template), to set up changelogs or PRDs, or to record non-architectural product decisions."
+description: "Bootstrap an ADR system in a project, with ADR folder, template, ARCHITECTURE.md and an agent policy. Use for setup adrs, add architecture decision records. Do NOT use to write one ADR (copy the template)."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Setup ADRs

@@ -1,8 +1,8 @@
 ---
 name: create-codebase-docs
-description: Generate an engaging STARTHERE.md codebase guide that explains architecture, decisions, and lessons in plain language with Mermaid diagrams. Also wires up auto-update checks in the project's agent instructions file and links from README.md. Use when onboarding to a project, documenting a codebase, or when user says "create codebase docs", "write STARTHERE", "explain the project", or "document the codebase".
+description: Generate a STARTHERE.md codebase guide with architecture, decisions and Mermaid diagrams, link it from README and add an update check to the agent instructions. Use for create codebase docs, write STARTHERE, document the codebase, onboarding.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Purpose

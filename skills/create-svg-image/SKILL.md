@@ -1,8 +1,8 @@
 ---
 name: create-svg-image
-description: "Generate SVG images (banners, cards, heroes, badges, posters) from a text description. Optionally fetches a URL for branding, copy, and stats. Asks clarifying questions one at a time, then outputs a hand-crafted SVG file. Use when the user asks to \"create an SVG\", \"generate a banner image\", \"make a card image\", \"create an OG image\", \"design a badge\", or needs a vector image. Do NOT use for raster images (PNG/JPG), photo editing, or complex illustrations with many detailed shapes."
+description: Generate hand-crafted SVG images (banners, cards, heroes, badges, OG images) from a text description. Use for "create an SVG", "make a banner image", "OG image". Do NOT use for logos (use create-svg-logo) or raster images.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Create SVG Image

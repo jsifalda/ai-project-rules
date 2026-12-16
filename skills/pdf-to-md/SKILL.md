@@ -1,8 +1,8 @@
 ---
 name: pdf-to-md
-description: "Convert a text-based PDF into one clean structured Markdown file. Extracts with layout-aware spacing, strips repeated headers, footers and page numbers, reflows wrapped lines, and maps parts, sections and lists to headings. Use when the user wants to turn a PDF (law, report, manual, contract) into Markdown, or says \"convert this PDF to md\", \"pdf to markdown\". Do NOT use for scanned or image-only PDFs needing OCR, filling in PDF forms, or pulling a single table from a PDF."
+description: "Convert a text-based PDF into one clean structured Markdown file. Use for 'convert this PDF to md', 'pdf to markdown', or a law, report, manual or contract PDF. Do NOT use for scanned PDFs needing OCR or form filling (use pdf)."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # PDF to Markdown

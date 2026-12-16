@@ -1,8 +1,8 @@
 ---
 name: nextjs-ga-tracking
-description: Implements Google Analytics 4 tracking with GDPR-compliant Silktide cookie consent in Next.js projects. Use when the user wants to add GA tracking, implement Google Analytics, set up analytics with cookie consent, or add GDPR-compliant tracking to a Next.js app.
+description: Add Google Analytics 4 with GDPR-compliant Silktide cookie consent to a Next.js app. Use for add GA tracking, set up Google Analytics, GA4 with cookie consent. Do NOT use for Microsoft Clarity (use microsoft-clarity).
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # GA4 + Silktide Cookie Consent for Next.js

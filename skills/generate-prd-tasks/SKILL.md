@@ -1,8 +1,8 @@
 ---
 name: generate-prd-tasks
-description: Generates a detailed, step-by-step developer task list in Markdown format from a Product Requirements Document (PRD). Use when you have a PRD and need to break it down into high-level parent tasks and granular sub-tasks for implementation. Triggers on requests like "generate tasks from PRD", "create task list for this PRD", or when an implementation plan is needed from a PRD.
+description: Turn a PRD into a step-by-step developer task list, parent tasks first, then sub-tasks. Use for "generate tasks from PRD", "task list for this PRD". Do NOT use to write BDD scenarios (use generate-user-scenarios).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Generate PRD Tasks

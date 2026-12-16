@@ -113,8 +113,10 @@ def validate_skill(skill_path, require_version=False):
         # Check description length (max 1024 characters per spec)
         if len(description) > 1024:
             return False, f"Description is too long ({len(description)} characters). Maximum is 1024 characters."
-        if len(description) > 500:
-            print(f"Warning: description is {len(description)} characters. Target is 500 or fewer.", file=sys.stderr)
+        # Soft target per rules/authoring.md: 250, or 400 for a RESTRICTED-INVOCATION skill
+        target = 400 if description.startswith('RESTRICTED-INVOCATION') else 250
+        if len(description) > target:
+            print(f"Warning: description is {len(description)} characters. Target is {target} or fewer.", file=sys.stderr)
 
     # Optional stricter checks for versioned skills (opt-in via --require-version)
     if require_version:

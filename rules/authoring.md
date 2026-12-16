@@ -17,7 +17,8 @@
 - Recommend deleting, not rewriting, an instruction that points at a tool, file or step nothing uses or produces.
 - Never hardcode a repo name or list, project slug, person or host path in a skill, template or shared instruction. Find it at runtime.
 - Check each case a routing rule sends to an agent against its tool list. Name each fallback agent and its trigger.
-- Keep a skill `description` at or under 500 characters, never over 1024. Put detail in the body.
+- Keep a skill `description` at 150 to 250 characters, 400 when it opens with `RESTRICTED-INVOCATION`, never over 1024. Put detail in the body.
+- Open a `description` with the job and main trigger, since Claude Code can cut it short. Open a RESTRICTED-INVOCATION one with its marker and entry-point rule.
 
 ## Move
 

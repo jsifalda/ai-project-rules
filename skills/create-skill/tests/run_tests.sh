@@ -31,12 +31,15 @@ longdesc() { # dir name, length
   mkdir -p "$D/$1"
   printf -- '---\nname: %s\ndescription: %s\nmetadata:\n  version: "1.0"\n---\n\nbody\n' "$1" "$(python3 -c "print('a'*$2)")" > "$D/$1/SKILL.md"
 }
-longdesc d500 500; pass d500
-longdesc d520 520; pass d520
+longdesc d250 250; pass d250
+longdesc d260 260; pass d260
 longdesc d1024 1024; pass d1024
 longdesc d1025 1025; fail d1025
-python3 $V "$D/d520" 2>&1 >/dev/null | grep -q "Warning: description is 520 characters. Target is 500 or fewer." || { echo "FAIL d520 warns"; ok=1; }
-[ -z "$(python3 $V "$D/d500" 2>&1 >/dev/null)" ] || { echo "FAIL d500 no warning"; ok=1; }
+python3 $V "$D/d260" 2>&1 >/dev/null | grep -q "Warning: description is 260 characters. Target is 250 or fewer." || { echo "FAIL d260 warns"; ok=1; }
+[ -z "$(python3 $V "$D/d250" 2>&1 >/dev/null)" ] || { echo "FAIL d250 no warning"; ok=1; }
+mkdir -p "$D/r390"
+printf -- '---\nname: r390\ndescription: RESTRICTED-INVOCATION %s\nmetadata:\n  version: "1.0"\n---\n\nbody\n' "$(python3 -c "print('a'*368)")" > "$D/r390/SKILL.md"
+[ -z "$(python3 $V "$D/r390" 2>&1 >/dev/null)" ] || { echo "FAIL r390 no warning"; ok=1; }
 
 PY=$(command -v python3)
 mkdir -p "$D/noyaml" "$D/fakebin" "$D/emptybin"

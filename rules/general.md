@@ -71,9 +71,9 @@ Read the matching file before that work. Never preload.
 
 # READING FILES
 
-- Find lines with `grep -n`, then `Read` only that range. Change a file with `Edit`.
+- Find lines with `grep -n`, then `Read` only that range, never `sed` or `cat`. Change a file with `Edit`, which needs that `Read`.
 - Before any code change, find and read all relevant files.
-- Before modifying a function, grep every caller. Understand each call site before changing a signature or behavior.
+- Before you change a function, grep and understand every caller.
 - Never re-read a file range already in the conversation and unchanged.
 - Broad search of many files → `scout`. Needs web, MCP or a skill, or no `scout` → `Explore`.
 - Long output → save to a file, then `grep`, `head` or `tail` it. Re-run only after a fix. Read failures in full.

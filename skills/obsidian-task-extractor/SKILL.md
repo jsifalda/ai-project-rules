@@ -1,6 +1,6 @@
 ---
 name: obsidian-task-extractor
-description: Extract atomic tasks from a source note into the recurring To Remember.md list. Use for extract tasks from note, add tasks to To Remember, turn note action items into recurring tasks. Do NOT use for one-off Things to-dos (use things).
+description: Extract atomic tasks from a source note into the recurring To Remember.md list. Use for extract tasks from note, add tasks to To Remember, turn note action items into recurring tasks. Do NOT use for one-off Things to-dos.
 metadata:
   version: "1.1"
 ---

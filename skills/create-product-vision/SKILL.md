@@ -1,6 +1,6 @@
 ---
 name: create-product-vision
-description: Turn a short product description into a vision doc with three angles and a tagline. Use for write a vision, draft a vision for X, vision statement, mission. Do NOT use to summarise (use summarise-text) or plan an MVP (use ship-v1).
+description: Turn a short product description into a vision doc with motivation, practical and product angles and a tagline. Use for write a vision, draft a vision for X, vision statement, mission. Do NOT use to summarise (use summarise-text) or plan an MVP (use ship-v1).
 metadata:
   version: "1.2"
 ---

@@ -1,6 +1,11 @@
 # Coding standards
 
 - Use and change the absolute minimum code.
+- Never remove code unless asked, dead code included.
+- Read the surrounding code, its tests and its config before an edit. Integrate idiomatically.
+- Before any code change, find and read all relevant files.
+- Before you change a function, grep and understand every caller.
+- Keep each code file under 300 LOC, modular and single-purpose.
 - Follow the existing coding style, structure, framework choices, typing and architecture.
 - Prefer functional paradigms. Pure functions where possible. Avoid side effects.
 - Use `async/await` for asynchronous code.

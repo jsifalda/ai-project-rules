@@ -60,12 +60,13 @@ The shape of a working deployment, if you want to reproduce it:
 
 The rule files under `rules/`. The `type` frontmatter is a convention for tools that honor it; in this setup a file loads only because `CLAUDE.md` names it.
 
-- `rules/general.md` — always-loaded core: principles, blockers, restrictions, secrets handling, reading files, writing style, and the implementation verification protocol. It opens with a trigger table routing to the on-demand rule files below.
+- `rules/general.md` — always-loaded core: principles, blockers, restrictions, secrets handling, reading files, writing style, and the four-line verification gate that points to `rules/verification.md`. It opens with a trigger table routing to the on-demand rule files below.
 - `rules/authoring.md` — how to write an instruction: directives with a short reason clause only when not self-evident, the always-loaded test, the token budget, and the ban on stating how many items a set holds. Loads when writing or editing an instruction file, a rule, or a `SKILL.md`.
 - `rules/planning.md` — plan mode, re-planning, outage recovery, and design-from-an-established-product. Loads when planning a task with an architectural decision or a multi-file change, or an outage recovery.
 - `rules/testing.md` — coverage, TDD, failure triage, concurrent test runs, and the ban on waiting real wall-clock in a test. Loads when writing, changing, running or triaging tests.
 - `rules/coding.md` — coding standards, comment rules, TypeScript, and dependency management. Loads when writing, changing or reviewing code, a script or config, or adding, choosing or upgrading a dependency.
 - `rules/git-ship.md` — destructive git and `glab` operations, diff and log ranges, commit message format, and MR/PR descriptions. Loads when committing, pushing, doing any PR or MR work, running a `glab` write, working in a git worktree, or making the first edit in a git repo (worktree entry).
+- `rules/verification.md` — the verification phases: build, tests and lint, code review, and the end-to-end run with its `screenshots:` report line. Loads when changing code, config, a script, a skill, a rule, a prompt or a service, and before any done, fixed, shipped or works report.
 - `rules/review-tiers.md` — the review tier (0, 1, 2) that sets how many review gates run, the one-line tier announcement, and the no-retry rule for CodeRabbit errors. Loads before any review or verification gate.
 - `rules/docs-diagrams.md` — documentation and diagram rules. Loads when writing a doc, an ADR, a README, or a diagram.
 - `rules/builder.md` — task-first guidance for picking an app stack (selection criteria plus a default-tools footnote), for new-app builds, plus the architecture rules for designing an interface or layer boundary.

@@ -12,7 +12,7 @@
 - Add a code block only where the exact string is the rule. Never to illustrate.
 - Add a table only for lookup data. Never to hold prose.
 - Use the same word for the same thing. No synonyms.
-- Never restate a rule stated elsewhere. Point to it. The always-loaded summary of this file is the one exception.
+- Never restate a rule stated elsewhere. Point to it.
 - Never write a rule the model already follows, a hook enforces, or a lint rule catches.
 - Recommend deleting, not rewriting, an instruction that points at a tool, file or step nothing uses or produces.
 - Never hardcode a repo name or list, project slug, person or host path in a skill, template or shared instruction. Find it at runtime.
@@ -68,7 +68,7 @@
 
 ## Budget
 
-- Cap the always-loaded layer and print the running total every session.
+- Cap the always-loaded layer at 9,500 tokens, and print the running total every session. Check the banner total when shown.
 - Delete or shorten another rule when you add one. Never move the cap.
 - Re-triage when the cap breaks. Run no scheduled audit.
 - Put rationale beyond the reason clause in the commit body, per `rules/git-ship.md`.

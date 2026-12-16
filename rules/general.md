@@ -18,6 +18,7 @@ Read the matching file before that work. Never preload.
 | Committing, pushing, any PR or MR work, a `glab` write, entering, starting or working in a git worktree, or a git repo's first edit | `rules/git-ship.md` |
 | Writing a doc, ADR, README or diagram | `rules/docs-diagrams.md` |
 | Writing or editing an instruction file, a rule, or a `SKILL.md` | `rules/authoring.md` |
+| Any change to code, config, a script, a test, a skill, a rule or instruction file, a prompt, a workflow, a schedule, a cron job or a service; any fix, build, refactor, deploy, commit or ship; before any done, fixed, shipped or works report | `rules/verification.md` |
 | Starting a new app, choosing a stack or tooling, or designing a layer boundary | `rules/builder.md` |
 | Planning a task with an architectural decision or a multi-file change, or an outage recovery | `rules/planning.md` |
 
@@ -31,8 +32,6 @@ Read the matching file before that work. Never preload.
 - Fulfill the request in full, with the follow-ups it directly implies.
 - Before you add to a doc, note, memory, plan or rule, fix or delete wrong or stale lines on that topic, except dated records. Wrong context poisons agents.
 - Confirm before a destructive, irreversible, outward-facing or shared-resource action beyond the request. Asked how → explain, do not do it.
-- Never remove code unless asked, dead code included.
-- Read the surrounding code, its tests and its config before an edit. Integrate idiomatically.
 - Verify. No assumptions, no jumping to conclusions. Asked to assume → state the assumptions.
 - Measure each number you report when a safe check exists. Label an unmeasured, uncited number as an estimate with its basis.
 - Settle a fact with the code or a tool before you ask. Ask only a question whose answer changes what you do.
@@ -72,15 +71,9 @@ Read the matching file before that work. Never preload.
 # READING FILES
 
 - Find lines with `grep -n`, then `Read` only that range, never `sed` or `cat`. Change a file with `Edit`, which needs that `Read`.
-- Before any code change, find and read all relevant files.
-- Before you change a function, grep and understand every caller.
 - Never re-read a file range already in the conversation and unchanged.
 - Broad search of many files → `scout`. Needs web, MCP or a skill, or no `scout` → `Explore`.
 - Long output → save to a file, then `grep`, `head` or `tail` it. Re-run only after a fix. Read failures in full.
-
-# FILE LENGTH
-
-- Under 300 LOC per code file. Modular and single-purpose.
 
 # WRITING STYLE
 
@@ -92,37 +85,7 @@ Read the matching file before that work. Never preload.
 
 # IMPLEMENTATION VERIFICATION PROTOCOL
 
-Run Phases 1-3 after any code change, and Phase 4 per its own scope. Every phase that applies must pass.
-A phase fails → fix, then re-run all phases.
-
-**Phase 1: Build.** Run the project build. Zero compile errors. Address warnings. All types resolve.
-
-**Phase 2: Tests and lint.** Suite present → run it in full: zero failures. Lint present → run it: zero errors and warnings.
-Changed functionality → update its tests. New functionality → write tests.
-
-**Phase 3: Code review.** Run the `code-review` skill on this session's changes.
-
-- Skip this phase for a mechanical git task (pull, conflict resolution, push, rebase) unless asked. A repo's own verification protocol still applies.
-- Triage every finding first. Relevance decides the fix. Severity sets the order.
-- Fix every relevant finding at any severity. Reject the rest with a stated reason: wrong about the code, out of scope, contradicts a convention, or taste with no defect. Never queue a rejection for the user.
-- A relevant finding needing a broad refactor, new dependency or public-interface change → state the fix and ask first. A review never grows the change.
-- Never apply a finding that changes what a rule requires. Draft the wording, show it, ask.
-- Present each finding and what you did with it.
-
-**Phase 4: End to end.** Before you report any task done, run its changed behavior once, end to end, as its user would.
-
-- Fix each defect the run finds that no ask-first rule gates. Flag the rest.
-- Apply it to every task with an observable outcome: code, config, a script, a skill, a rule, a workflow.
-- Read-only work is exempt from the end-to-end run, not from the critique below.
+- Changed code, config, a script, a test, a skill, a rule, a prompt, a workflow, a schedule or a service, even one line → read `rules/verification.md` and pass every phase that applies before you say done, fixed, shipped or works. No exception for a small, urgent or obvious change.
 - Before you report any task done, read-only work included, critique the deliverable against the user's goal.
-- Pick the domain's own check: a command, the test suite, a browser, a phone simulator.
-- A rendered UI changes and a safe local fixture-data render exists → also screenshot each changed view, at desktop and mobile width when responsive.
-- Save screenshots to `$(git rev-parse --git-path ui-screenshots)/`, or to the scratchpad outside a git repo, and copy in any screenshot a tool saved elsewhere.
-- Before the first screenshot of a task, move files already in that folder into its `stale/` subfolder.
-- Screenshots never block done.
 - Run only safe checks: local, sandbox, dry-run, or a read-only production probe that returns no user data and changes no state.
-- Never touch real user data, send a message, write to an external service, or run a destructive, paid or other production action.
-- Check a skill, rule or instruction file with a fresh agent on a sample request within these safe checks.
-- Only an unsafe check exists → do not run it. Report `e2e: n/a (unsafe, <what stays unverified>)` and hand the user the exact command.
 - Report two lines: `e2e: <check> → <observed result>` or `e2e: n/a (<reason>, <what stays unverified>)`, then `critique: <weak points, or none>, then <what passed>`.
-- Took screenshots → add a `screenshots:` line with each path.

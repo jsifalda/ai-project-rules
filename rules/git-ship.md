@@ -9,6 +9,13 @@
 - Default to read-only `glab`: `mr view`, `mr list`, `mr diff`, `ci view`, `issue view`. These need no approval.
 - Include every file the user names for a PR. Think one should stay out → ask first. Never drop it silently.
 
+## Host-neutral files
+
+- Keep home paths, IPs, host names, bot keys, chat and account ids out of tracked or to-be-tracked files. Use `~/`, env or `<placeholder>`.
+- Put host docs in a gitignored `CLAUDE.local.md` beside `CLAUDE.md`, and host config values in ignored env or config.
+- Never put a secret there. Confirm `git check-ignore CLAUDE.local.md` first, else add it to `.gitignore`.
+- Allow the ids, host names or absolute paths a project `CLAUDE.md` explicitly permits, in that repo only. Every other line here still binds.
+
 ## Ranges
 
 - Range a diff or log against `origin/<default>`, never a bare local default branch name.

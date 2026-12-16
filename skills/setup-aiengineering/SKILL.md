@@ -3,7 +3,7 @@ name: setup-aiengineering
 disable-model-invocation: true
 description: "Bootstrap AI-engineering practices in a repo, with agent policy blocks, DESIGN.md and the ADR, changelog and TODO setup skills. Use for set up ai engineering, /setup-aiengineering. Do NOT use for one sub-system (use its setup skill)."
 metadata:
-  version: "1.10"
+  version: "1.11"
 ---
 
 # Setup AI Engineering
@@ -542,7 +542,7 @@ gaps from being discovered later as one-off PRs.
 
 ### Step 9: Offer the Claude GitHub App (Claude Code + GitHub only)
 
-Runs last, as a closing suggestion. Fires only when ALL of these hold — otherwise skip:
+Runs near the end, before Step 9c, as a closing suggestion. Fires only when ALL of these hold — otherwise skip:
 
 1. **Host is Claude Code.** `/install-github-app` is a Claude Code built-in slash command; no
    other agent has it. Detect by reading the `CLAUDECODE` env var (`printenv CLAUDECODE`) —
@@ -561,7 +561,7 @@ suggestion only; the user runs it.
 
 ### Step 9b: Offer the security-guidance plugin (Claude Code only)
 
-Runs last, alongside Step 9, as a closing suggestion. Fires only when ALL of these hold —
+Runs near the end, after Step 9 and before Step 9c, as a closing suggestion. Fires only when ALL of these hold —
 otherwise skip silently:
 
 1. **Host is Claude Code.** `printenv CLAUDECODE` returns `1`. Unset/empty (Copilot CLI, Gemini
@@ -579,6 +579,17 @@ when a turn ends, and an agentic reviewer on `git commit`) by running
 lens — that lens is on-demand and per-change, the plugin is automatic and machine-wide. Suggestion
 only; the user runs it.
 
+### Step 9c: Offer the AI-engineering audit (any host)
+
+Runs after Steps 9 and 9b, as the final closing line. Fires only when BOTH of these hold, otherwise
+skip silently:
+
+1. **`improve-aiengineering` available on this machine**, the same availability guard as Step 6.
+2. **The repo is a working repo with source code**, not an empty scaffold.
+
+When both pass, end with a one-line suggestion: the user can run `/improve-aiengineering` to audit the
+repo for AI-agent readiness and get the top improvement tasks. Suggestion only; the user runs it.
+
 ## Rules
 
 - Keep the agent instructions file to directives and read-first pointers. Project knowledge goes to
@@ -591,7 +602,7 @@ only; the user runs it.
 - Never point a rule or gate at a file, doc, or section the repo does not have.
 - Guard every delegated or optional skill for availability, label each skip, and report each
   skill's outcome in Step 8.
-- Always run the Step 8b self-audit before the Step 9 and Step 9b closing offers.
+- Always run the Step 8b self-audit before the Step 9, Step 9b and Step 9c closing offers.
 - Treat the provenance note as skill provenance, not model attribution. A no-self-attribution rule
   never blocks it.
 - Never `@`-import `DESIGN.md` into the agent instructions file. Point at it through the `## Design`

@@ -38,7 +38,7 @@ Take each input from the invocation args or the conversation. Never ask for an a
 |---|---|---|
 | `audit-only` | `audit`, `report only` | Stop. |
 | `audit + propose plan, then wait` | `plan` | Propose a plan for the shortlist. Wait for approval before Phase 2. |
-| `audit + implement highest-leverage quick wins` | `quick wins`, `implement` | Start Phase 2 at once, with task 1, then continue down the shortlist in order. |
+| `audit + implement highest-leverage quick wins` | `quick wins`, `implement` | Start Phase 2 at once, with the shortlist tasks of effort `small` only, in order. Then stop and ask before any medium or large task. No small task → ask which slice to start. |
 | none named | | Ask which slice to start. |
 
 ## Rules
@@ -48,7 +48,7 @@ Take each input from the invocation args or the conversation. Never ask for an a
 - Ground every finding in a file path, count, commit or command output from the target repo. Drop a claim with no evidence, or mark it "unverified".
 - Never give generic advice. Each recommendation names the file, rule or command it changes.
 - Put each recommendation at the highest pyramid level that can hold it. Name that level.
-- Start Phase 2 only after the user approves the plan or picks a slice, or in quick-wins mode.
+- Start Phase 2 only after the user approves the plan or picks a slice. Quick-wins mode starts it without approval for small tasks only.
 
 ## Phase 1. Grounded repo audit
 
@@ -59,8 +59,7 @@ Read each of these that exists: agent instruction files, `README`, build manifes
 Run read-only git commands for history signals:
 
 - Reverts, fixes and fixups: `git log --oneline --since="6 months ago" -i -E --grep='revert|fix|regression'`. The word `fix` also matches `fixup` and `hotfix`.
-- Churn: `git log --since="6 months ago" --name-only --format= | sort | uniq -c | sort -rn | head -20`
-- Churn without noise, which replaces the plain churn command above: `git log --since="6 months ago" --name-only --format= | grep -vE '<pattern>' | sort | uniq -c | sort -rn | head -20`. The pattern matches lockfiles, generated or vendored paths, and paths that change in every commit by convention, such as a changelog folder. Name each excluded pattern in the context block.
+- Churn without noise: `git log --since="6 months ago" --name-only --format= | grep -vE '<pattern>' | sort | uniq -c | sort -rn | head -20`. The pattern matches lockfiles, generated or vendored paths, and paths that change in every commit by convention, such as a changelog folder. Name each excluded pattern in the context block.
 - Shallow clone: `git rev-parse --is-shallow-repository`. A shallow clone or few commits → say in the report that the history signal is weak.
 
 Write a context block for the briefs: languages and frameworks, package manager, build, test, lint and run commands, CI system, instruction files, top churn paths, revert and fix commits, and the inputs from the user.

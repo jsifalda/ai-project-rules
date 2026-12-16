@@ -42,4 +42,4 @@ Which slice do you want to start with?
 - Replace the closing question with the line for the mode the user named:
   - `audit-only`: "Mode audit-only. The audit stops here."
   - `audit + propose plan, then wait`: the plan for the shortlist, then "Approve the plan to start Phase 2."
-  - `audit + implement highest-leverage quick wins`: "Starting Phase 2 with task 1."
+  - `audit + implement highest-leverage quick wins`: "Starting Phase 2 with the small tasks <task numbers>. I will ask before any medium or large task." No small task → "No small task in the shortlist. Which slice do you want to start with?"

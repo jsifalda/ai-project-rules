@@ -542,7 +542,7 @@ gaps from being discovered later as one-off PRs.
 
 ### Step 9: Offer the Claude GitHub App (Claude Code + GitHub only)
 
-Runs last, as a closing suggestion. Fires only when ALL of these hold — otherwise skip:
+Runs near the end, before Step 9c, as a closing suggestion. Fires only when ALL of these hold — otherwise skip:
 
 1. **Host is Claude Code.** `/install-github-app` is a Claude Code built-in slash command; no
    other agent has it. Detect by reading the `CLAUDECODE` env var (`printenv CLAUDECODE`) —
@@ -561,7 +561,7 @@ suggestion only; the user runs it.
 
 ### Step 9b: Offer the security-guidance plugin (Claude Code only)
 
-Runs last, alongside Step 9, as a closing suggestion. Fires only when ALL of these hold —
+Runs near the end, after Step 9 and before Step 9c, as a closing suggestion. Fires only when ALL of these hold —
 otherwise skip silently:
 
 1. **Host is Claude Code.** `printenv CLAUDECODE` returns `1`. Unset/empty (Copilot CLI, Gemini
@@ -581,8 +581,13 @@ only; the user runs it.
 
 ### Step 9c: Offer the AI-engineering audit (any host)
 
-Runs after Steps 9 and 9b, as the final closing line. Fires only on a working repo with source code, not an empty
-scaffold. End with a one-line suggestion: the user can run `/improve-aiengineering` to audit the
+Runs after Steps 9 and 9b, as the final closing line. Fires only when BOTH of these hold, otherwise
+skip silently:
+
+1. **`improve-aiengineering` available on this machine**, the same availability guard as Step 6.
+2. **The repo is a working repo with source code**, not an empty scaffold.
+
+When both pass, end with a one-line suggestion: the user can run `/improve-aiengineering` to audit the
 repo for AI-agent readiness and get the top improvement tasks. Suggestion only; the user runs it.
 
 ## Rules

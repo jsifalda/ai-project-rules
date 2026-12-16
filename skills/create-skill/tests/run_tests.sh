@@ -50,6 +50,10 @@ PATH="$D/emptybin" PYTHONPATH="$D/noyaml" "$PY" $V "$D/d500" 2>&1 | grep -q "Ins
   || { echo "FAIL no yaml and no uv gives install hint"; ok=1; }
 QUICK_VALIDATE_UV_REEXEC=1 PATH="$D/fakebin:$PATH" PYTHONPATH="$D/noyaml" "$PY" $V "$D/d500" 2>&1 | grep -q "still missing" \
   || { echo "FAIL guard set stops a second re-exec"; ok=1; }
+rm -f "$D/uv-args"
+PATH="$D/fakebin:$PATH" PYTHONPATH="$D/noyaml" "$PY" scripts/package_skill.py "$D/d500" "$D" 2>&1 \
+  | grep -q "No module named yaml" || { echo "FAIL import with no yaml raises ImportError"; ok=1; }
+[ ! -e "$D/uv-args" ] || { echo "FAIL import with no yaml must not re-exec under uv"; ok=1; }
 
 [ $ok -eq 0 ] && echo "ALL TESTS PASS"
 exit $ok

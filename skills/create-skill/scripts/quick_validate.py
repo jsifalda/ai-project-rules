@@ -14,6 +14,9 @@ REEXEC_GUARD = "QUICK_VALIDATE_UV_REEXEC"
 try:
     import yaml
 except ModuleNotFoundError:
+    # Only a direct run may re-exec or exit. An importer such as package_skill.py gets the ImportError.
+    if __name__ != "__main__":
+        raise
     uv = shutil.which("uv")
     if uv and not os.environ.get(REEXEC_GUARD):
         os.environ[REEXEC_GUARD] = "1"

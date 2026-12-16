@@ -1,11 +1,8 @@
 ---
 name: code-review-nuclear
-description: >
-  Run an extremely strict structural and architectural quality review on a diff, branch,
-  or file set, hunting for "code judo" moves that dramatically simplify the implementation
-  — not correctness bugs or style nits.
+description: Extremely strict structural review of a diff, branch or files, hunting for code judo simplifications, not bugs or style. Use for nuclear review, harsh review, deep maintainability audit. Do NOT use for a normal review (use code-review).
 metadata:
-  version: "1.0"
+  version: "1.1"
   upstream: "https://github.com/intercom/2x-skills"
   user-invocable: true
   argument-hint: "[PR URL, branch, or file paths]"

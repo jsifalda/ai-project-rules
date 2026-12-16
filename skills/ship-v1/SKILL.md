@@ -1,8 +1,8 @@
 ---
 name: ship-v1
-description: "Ship the smallest live version of a side project in one weekend, post it, then let real signal decide what to build next. Anti-roadmap protocol, shrink scope, ship, post, set a signal checkpoint, then continue, pivot or drop. Use when the user wants to launch a side project, says \"I have an idea\", \"what should I build\", \"weekend project\", or has an unvalidated idea. Do NOT use for known-outcome long-path goals or products with users or a hard deadline (use goal-breakdown)."
+description: Ship the smallest live version of a side project in one weekend, post it, let real signal decide next. Use for I have an idea, what should I build, weekend project. Do NOT use for products with users or a hard deadline (suggest /goal-breakdown).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Ship v1

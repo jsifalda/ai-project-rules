@@ -1,9 +1,9 @@
 ---
 name: pdf
-description: Comprehensive PDF manipulation toolkit for extracting text and tables, creating new PDFs, merging/splitting documents, and handling forms. When Claude needs to fill in a PDF form or programmatically process, generate, or analyze PDF documents at scale.
+description: Process PDFs with code, extract text and tables, OCR, create, merge, split, and fill forms. Use to fill a PDF form or process PDFs at scale. Do NOT use to convert a text-based PDF to Markdown (use pdf-to-md).
 license: Proprietary. LICENSE.txt has complete terms
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # PDF Processing Guide

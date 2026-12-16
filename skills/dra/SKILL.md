@@ -1,9 +1,9 @@
 ---
 name: dra
-description: "Reach a multi-source-verified answer to one question and compress it into a decision. Puts a YES, NO or NOT A YES/NO QUESTION verdict first, runs dr on framed and independent phrasings, requires 5+ independent sources, seeks disconfirming evidence, states confidence and footnotes. Use when the user types /dra or says \"fact-check this\", \"is it true that\", \"verify this claim\", \"give me a verified answer\". Do NOT use for long reports or approach comparisons (use dr), or for debugging."
+description: Verify one question with 5+ independent sources and give a YES or NO verdict first, with confidence and footnotes. Use for /dra, "fact-check this", "is it true that", "verify this claim". Do NOT use for long reports (use dr).
 argument-hint: "The question to research"
 metadata:
-  version: "3.1"
+  version: "3.2"
 ---
 
 # Deep Research Answer

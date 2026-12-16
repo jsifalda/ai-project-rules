@@ -1,8 +1,8 @@
 ---
 name: reddit-post
-description: Create high-engagement Reddit posts (title + body) that follow proven patterns from top-performing posts. Walks the user through a questionnaire to gather context before generating the post. Use when the user wants to create a Reddit post, write content for a subreddit, or needs help crafting viral-worthy Reddit content.
+description: Create a high-engagement Reddit post (title and body) after a short questionnaire. Use for create a Reddit post, write for a subreddit, craft a viral Reddit post.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Reddit Post Creator

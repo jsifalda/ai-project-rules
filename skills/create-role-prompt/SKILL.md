@@ -1,9 +1,8 @@
 ---
 name: create-role-prompt
-description: >-
-  Turns a role description into a role charter prompt for an AI agent from a fixed template (role, what it owns, what good work looks like, what it may do alone, what it must ask first, what it reports). Asks for missing context before it returns the prompt. Use when the user asks to create a role prompt, write an agent charter or job description for an agent, or define a role for an assistant. Do NOT use to improve a prompt, to write a system prompt with no role charter, or to do the role's work.
+description: Turn a role description into a role charter prompt for an AI agent from a fixed template. Use for create a role prompt, write an agent charter, define a role for an assistant. Do NOT use to improve a prompt (use prompt-enhancer).
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Create Role Prompt

@@ -1,8 +1,8 @@
 ---
 name: op
-description: "Route the tasks of an implementation plan to the cheapest Claude model that can do each well, then execute by dispatching subagents on their assigned model. Chores go to Haiku, most tasks to Sonnet, deep reasoning to Opus. Use when the user types /op, or asks to route a plan across models, assign per-task models. Expects a plan in context or pasted. Do NOT use to write the plan, for a single one-off task with no plan."
+description: "Route each task of an implementation plan to the cheapest Claude model that can do it, then run them as subagents. Use for /op or 'route this plan across models'. Needs a plan in context. Do NOT use to write the plan or for one task."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Op — per-task model routing for a plan

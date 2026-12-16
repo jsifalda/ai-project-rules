@@ -1,8 +1,8 @@
 ---
 name: find-skills
-description: "Find agent skills in the public skills.sh registry and clone an approved one into the current project. Checks local skill folders first ranks candidates, waits for approval, reviews every file for security problems before it lands. Never installs a package or writes to the user-level skill folder. Use when the user says \"is there a skill for X\", \"find a skill for X\", \"install a skill that does X\". Do NOT use for how-to questions, authoring a new skill, or package installs."
+description: Find skills in the skills.sh registry and clone an approved one into the current project after a security review. Use for "is there a skill for X", "find a skill for X". Do NOT use to author a new skill or install packages.
 metadata:
-  version: "1.0"
+  version: "1.1"
   upstream: "https://github.com/vercel-labs/skills"
 ---
 

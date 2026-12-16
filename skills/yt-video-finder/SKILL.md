@@ -1,8 +1,8 @@
 ---
 name: yt-video-finder
-description: "Drive a real Chrome browser through Playwright to search YouTube, rate candidate videos, read comments, and report the single best video for the user's criteria. Use when the user says find the best youtube video about X, search youtube for a video on X, which youtube video should I watch on X, or wants one video chosen against criteria such as topic, recency or length. Do NOT use to download videos, to use the YouTube Data API, or for non-YouTube sites like Vimeo or TikTok."
+description: Search YouTube in a real browser, rate candidates and comments, and recommend the single best video. Use for find the best youtube video about X, which youtube video should I watch. Do NOT use to download videos.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # YouTube Video Finder

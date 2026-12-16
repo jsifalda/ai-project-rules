@@ -1,9 +1,9 @@
 ---
 name: setup-rtk
 disable-model-invocation: true
-description: "Install and wire up RTK (Rust Token Killer, a CLI proxy that compresses command output) for a single Claude Code profile. Installs the rtk binary if missing and registers RTK's PreToolUse Bash hook in settings.json through `rtk init`. Use when the user says \"set up rtk\", \"install rtk\", or runs /setup-rtk. Do NOT use for per-project rtk filters, unrelated settings.json keys (permissions, env, model, other hooks), or dual-profile sync."
+description: "Install RTK (Rust Token Killer, output-compressing CLI proxy) and register its Bash hook for one Claude Code profile. Use for set up rtk, install rtk, /setup-rtk. Do NOT use for per-project rtk filters or dual-profile sync."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 ## What this does

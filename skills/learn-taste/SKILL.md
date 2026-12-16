@@ -1,9 +1,9 @@
 ---
 name: learn-taste
-description: "Collect every correction the user made in a session generalize each, confirm its why, and propose it as a rule or check. Writes only approved rules, by scope, to DESIGN.md, CLAUDE.md, AGENTS.md, global rules or memory. Use when the user types /learn-taste or asks to capture their taste from the session. Do NOT use to save one fact on \"remember this\" (global memory rules own that) or to distill one rule from one failure (use distill-insight)."
+description: Collect the corrections the user made in a session, confirm why, and write approved ones as rules to the right file. Use for /learn-taste or capture my taste from this session. Do NOT use to remember one fact, or for one failure (use distill-insight).
 license: "MIT, Copyright (c) 2026 Emil Kowalski"
 metadata:
-  version: "1.2"
+  version: "1.3"
   upstream: "https://github.com/emilkowalski/skills"
 ---
 

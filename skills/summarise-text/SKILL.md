@@ -1,8 +1,8 @@
 ---
 name: summarise-text
-description: Understand provided text (pasted content, local file, or Obsidian note reference) and return a structured summary with main idea, key practical takeaways, and an actionable step-by-step plan. Use when the user says "summarise this", "summarise this text/note/content", pastes a block of content and asks for a summary, or references a local file/note to condense. Do NOT use when the input is a URL — use `summarise-url` instead.
+description: Summarise pasted text, a local file or an Obsidian note into main idea, key takeaways and an action plan. Use for summarise this, summarise this text or note. Do NOT use for a URL (use summarise-url).
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 Your instructions:

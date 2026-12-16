@@ -1,8 +1,8 @@
 ---
 name: grill-me
-description: Interview the user relentlessly about a plan, design, or decision until reaching shared understanding, working the design tree in rounds and asking every unblocked question in each round. Use when the user wants to stress-test a plan, get grilled on their design, or mentions "grill me".
+description: Interview the user relentlessly about a plan, design or decision until shared understanding, in rounds of questions. Use to stress-test a plan, get grilled on a design, or when the user says grill me.
 metadata:
-  version: "1.0"
+  version: "1.1"
   upstream: "https://github.com/mattpocock/skills"
 ---
 

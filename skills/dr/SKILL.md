@@ -1,9 +1,9 @@
 ---
 name: dr
-description: "Decision-grade research in chat or Claude Code. Answers a hard question with a verdict first, a dated claim table, primary sources, conflicts and one next action, in one screen. Enforces a freshness limit per question type and validates its report with bundled scripts. Use when the user types /dr, or asks for deep research, a comparison that ends in a decision, or research needing several sources. Do NOT use for a single fact one search answers, debugging, or long report files."
+description: Decision-grade research with the verdict first, a dated claim table, primary sources and one next action. Use for /dr, "deep research", or a comparison that ends in a decision. Do NOT use for a single fact or debugging (use dra to verify a claim).
 argument-hint: "The question to research"
 metadata:
-  version: "3.0"
+  version: "3.1"
 ---
 
 # Deep Research

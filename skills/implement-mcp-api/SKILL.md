@@ -1,8 +1,8 @@
 ---
 name: implement-mcp-api
-description: "Plan adding a remote Model Context Protocol API to an existing application, in phases. Run this skill inside plan mode, for example /plan in Claude Code, and the approved plan executes in the same step. Use when a user asks to expose authenticated application capabilities through remote MCP tools, add or implement an MCP endpoint, or plan a remote MCP integration. Do not use for a greenfield application, local stdio MCP server, or general API planning."
+description: "Plan, in phases, adding a remote MCP API to an existing app, run in plan mode. Use to expose authenticated app features as remote MCP tools or add an MCP endpoint. Do NOT use for greenfield apps or local stdio MCP servers."
 metadata:
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Plan and Implement a Remote MCP API

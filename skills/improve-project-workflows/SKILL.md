@@ -1,8 +1,8 @@
 ---
 name: improve-project-workflows
-description: "Analyze a repo for custom skill opportunities from git hotspots, change coupling, fixes, reverts, review comments and read-only subagents. Writes no skill or file. Use when the user types /improve-project-workflows, or asks which skills this repo needs, where custom skills would help, or for a skill opportunity audit. Do NOT use to write or edit a skill (use create-skill), to explain how code works (use how), or to audit loaded instructions for contradictions (use audit-instructions)."
+description: "Analyze a repo for custom skill opportunities from git history and review comments, read-only. Use for /improve-project-workflows or which skills does this repo need. Do NOT use to write a skill (use create-skill)."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Improve Project Workflows

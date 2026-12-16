@@ -1,8 +1,8 @@
 ---
 name: distill-notes-v2
-description: "Split mixed raw notes into a lossless organized reference for the facts and a set of maxims of 8 words or fewer for the heuristics. Keeps every number, date and obligation verbatim. Use for notes mixing facts with judgment (tax, medical, legal, meeting minutes), or says organize these notes. Do NOT use for purely principles input (use distill-notes), in-place highlights, or advisor personas."
+description: Split mixed notes into a lossless fact reference plus maxims for the heuristics, keeping every number, date and obligation. Use for organize these notes on tax, medical, legal or meeting notes. Do NOT use for pure principles (use distill-notes).
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Distill Notes v2

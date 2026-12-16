@@ -1,8 +1,8 @@
 ---
 name: setup-todo-backlog
-description: "Bootstrap a known-issues backlog in any project. Creates docs/TODO.md from a template, converts an existing checklist, and injects a policy into AGENTS.md or CLAUDE.md where an entry is filed only on request and closed once evidence shows the defect is gone. Use when setting up a TODO backlog, known-issues tracking or a tech-debt list. Do NOT use to file or resolve one entry (just edit the backlog), to set up changelogs, ADRs or PRDs, or to manage sprint tickets."
+description: "Bootstrap a known-issues backlog (docs/TODO.md) with an agent policy in a project. Use for set up a TODO backlog, known-issues tracking, tech-debt list. Do NOT use to file or resolve one entry (edit the backlog) or to set up changelogs or ADRs."
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Setup TODO Backlog

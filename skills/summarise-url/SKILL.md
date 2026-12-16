@@ -1,8 +1,8 @@
 ---
 name: summarise-url
-description: "Fetch a URL's content, return a structured summary (main idea, key practical takeaways, actionable step-by-step plan), then distill the same content into a sharp set of standalone maxims, both in one reply. Use when the user pastes a link and asks to summarise it, says \"summarise this url\", \"summarise this article/post/page\", \"what does this link say\", or shares a link and wants the takeaways. Do NOT use for pasted text, a local file, or an Obsidian note, use `summarise-text` instead."
+description: Fetch a URL and return a structured summary plus a set of standalone maxims. Use for summarise this url, summarise this article or post, what does this link say. Do NOT use for pasted text or a file (use summarise-text).
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Summarise URL

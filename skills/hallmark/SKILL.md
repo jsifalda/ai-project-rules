@@ -1,8 +1,8 @@
 ---
 name: hallmark
-description: "Anti-AI-slop design skill for greenfield pages, audits, redesigns, and design extraction from URLs or screenshots. Use when the user asks to build a new app or landing page, wants to redesign something, invokes Hallmark by name, or uses audit/redesign/study."
+description: "Anti-AI-slop design skill for new pages, audits, redesigns and design extraction from URLs or screenshots. Use to build a new app or landing page, redesign something, or for audit, redesign or study."
 metadata:
-  version: "1.1"
+  version: "1.2"
   upstream: "https://github.com/Nutlope/hallmark"
 ---
 

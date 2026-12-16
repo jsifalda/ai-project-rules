@@ -1,9 +1,9 @@
 ---
 name: loop-todos
 disable-model-invocation: true
-description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry point is the literal slash command `/loop-todos` (optional interval). Paraphrases such as 'fix the todos' are ANTI-TRIGGERS, use ordinary tools and offer `/loop-todos`. Starts a self-cancelling loop where each firing claims one backlog entry, plans, implements, verifies, closes it, and opens one PR via ship-pr. Do NOT use to create a backlog (setup-todo-backlog), file or close one entry, or for a task with no backlog."
+description: "RESTRICTED-INVOCATION skill, do NOT auto-trigger. The only entry point is the literal slash command `/loop-todos` (optional interval). Paraphrases such as 'fix the todos' are ANTI-TRIGGERS, use ordinary tools and offer `/loop-todos`. Runs a self-cancelling loop, one backlog entry and one ship-pr PR per firing. Not for creating a backlog (setup-todo-backlog)."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Loop TODOs

@@ -1,9 +1,9 @@
 ---
 name: how
-description: "Explores the codebase with read-only subagents and explains how X works like a senior engineer, a walkthrough before a change, or a placement answer (which package owns this, is this the right layer), with overview, concepts, flow, file map and gotchas. Use when the user types /how, or asks how a subsystem or flow works, walk me through this code, explain this subsystem, or where should this live. Answer a question about one function directly. Do NOT use for motivation or history, use why."
+description: "Explore the codebase with read-only subagents and explain how X works like a senior engineer, or where code should live. Use for /how, how does this work, walk me through this code. Do NOT use for history or motivation (use why)."
 license: "MIT, Copyright (c) 2026 Lauren Tan"
 metadata:
-  version: "1.1"
+  version: "1.2"
   upstream: "https://github.com/cursor/plugins"
 ---
 

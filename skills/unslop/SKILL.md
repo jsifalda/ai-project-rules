@@ -1,9 +1,9 @@
 ---
 name: unslop
-description: "Apply numbered AI-pattern rules while drafting prose, or as a pass over existing text, to cut AI tells (AI vocabulary, em dashes, semicolons, hype, filler, hedging) and keep meaning and tone. Use when drafting user-facing prose such as an email, post, doc, landing copy or summary, or when the user asks to unslop, remove AI tells, de-slop a draft, write like a human, humanise this. Do NOT use for code, commit messages, JSON or YAML, terse CLI output, chat replies, or grammar polish (use rewrite)."
+description: Remove AI tells (AI vocabulary, em dashes, hype, filler, hedging) from prose while drafting or editing. Use for unslop, de-slop, humanise this, or user-facing prose like an email, post or doc. Do NOT use for code or grammar polish (use rewrite).
 license: "MIT, Copyright (c) 2026 Lauren Tan"
 metadata:
-  version: "1.3"
+  version: "1.4"
   upstream: "https://github.com/cursor/plugins"
 ---
 

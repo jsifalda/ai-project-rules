@@ -1,8 +1,8 @@
 ---
 name: first-principles-mode
-description: "Strip a problem back to fundamental truths, question every assumption, and rebuild the answer from only what can be verified, instead of the conventional answer. Use when the user says \"first principles\", \"strip it back to what's actually true\", \"question the assumptions\", or wants received wisdom on a decision, design or estimate challenged. Do NOT use for routine factual lookups, simple how-to questions, or when a fast conventional answer is wanted."
+description: Strip a problem to verified fundamental truths, question every assumption, and rebuild the answer from them. Use for "first principles", "question the assumptions". Do NOT use for simple lookups or when a fast conventional answer is wanted.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # First Principles Mode

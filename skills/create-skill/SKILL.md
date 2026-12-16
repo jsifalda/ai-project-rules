@@ -1,9 +1,9 @@
 ---
 name: create-skill
-description: Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Claude's capabilities with specialized knowledge, workflows, or tool integrations. Do NOT use to write a rule file, a CLAUDE.md, or a slash command, or to run an existing skill.
+description: Guide for creating a new skill or updating an existing one. Use for create a skill, new skill, update this skill. Do NOT use to write a rule file, a CLAUDE.md or a slash command, or to run an existing skill.
 license: Complete terms in LICENSE.txt
 metadata:
-  version: "1.7"
+  version: "1.8"
 ---
 
 # Create Skill

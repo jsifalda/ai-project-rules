@@ -1,8 +1,8 @@
 ---
 name: rewrite
-description: "Improve, correct or rephrase text while keeping its language, DeepL Write style. Fixes spelling, grammar and punctuation, raises clarity, with style presets (Simple, Business, Academic, Casual) and tone presets (Friendly, Confident, Diplomatic). Use when the user says rewrite this, improve my writing, fix grammar, rephrase, polish. Do NOT use to draft prose (unslop), translate (translate-to-czech), improve a prompt (prompt-enhancer), summarise (summarise-text) or format markdown (markdown)."
+description: "Improve, correct or rephrase text in its own language, DeepL Write style, with style and tone presets. Use for rewrite this, improve my writing, fix grammar, polish. Do NOT use to draft prose (use unslop) or fix prompts (use prompt-enhancer)."
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Rewrite

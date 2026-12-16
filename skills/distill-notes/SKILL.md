@@ -1,8 +1,8 @@
 ---
 name: distill-notes
-description: "Distill raw notes into a sharp set of standalone maxims of 8 words or fewer. Keeps the vital few, drops 40-60% of ideas, headlines the most foundational. Takes text, a path or an Obsidian note. Use when the user says \"distill these notes\", \"turn my notes into maxims\", \"boil this down to maxims\". Do NOT use to summarize while keeping all ideas, highlight takeaways in place, or build an advisor persona."
+description: Distill raw notes into short standalone maxims of 8 words or fewer, dropping 40-60% of ideas. Use for distill these notes, turn my notes into maxims. Do NOT use for notes with facts or dates to keep (use distill-notes-v2) or plain summaries.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Distill Notes

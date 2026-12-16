@@ -1,13 +1,13 @@
 ---
 name: code-review
-description: "Multi-axis review of a diff, range, PR, or paths, across correctness, readability, architecture, security, and performance. Runs as forked read-only Sonnet subagent, returning findings labeled Critical, Required, Optional, Nit, or FYI by file and line. Use before merging, after a feature or bug fix, when an agent or human wrote the code, or when a gate calls the code-review lens. Do NOT use for a structural code-judo audit (code-review-nuclear), to apply fixes, or to post PR comments."
+description: Multi-axis review of a diff, PR or paths (correctness, readability, architecture, security, performance) by a read-only subagent. Use before merging or after a fix. Do NOT use for a code-judo audit (use code-review-nuclear) or to apply fixes.
 license: "MIT, Copyright (c) 2025 Addy Osmani"
 context: fork
 agent: Explore
 model: sonnet
 argument-hint: "[diff range, PR, paths, or a review mandate]"
 metadata:
-  version: "1.1"
+  version: "1.2"
   upstream: "https://github.com/addyosmani/agent-skills"
 ---
 

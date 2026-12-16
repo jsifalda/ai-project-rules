@@ -1,14 +1,19 @@
 ---
 name: frontend-design
-description: "Create distinctive, production-grade frontend interfaces with high design quality. Use when building or restyling any user-facing web UI in a greenfield or side project, including components, pages, landing pages, dashboards, artifacts, posters, and React/HTML/CSS layouts, and incidental UI added mid-task, not only explicit design requests. Avoids generic AI aesthetics. In an existing repo, defer to that project's established design conventions first."
+description: Create distinctive, production-grade web UI that avoids generic AI looks. Use when building or restyling components, pages, dashboards, artifacts or posters, also UI added mid-task. In an existing repo, its design conventions come first.
 license: Complete terms in LICENSE.txt
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 This skill guides creation of distinctive, production-grade frontend interfaces that avoid generic "AI slop" aesthetics. Implement real working code with exceptional attention to aesthetic details and creative choices.
 
 The user provides frontend requirements: a component, page, application, or interface to build. They may include context about the purpose, audience, or technical constraints.
+
+## When to use
+
+- Use for any user-facing web UI in a greenfield or side project, including incidental UI added mid-task, artifacts and posters.
+- In an existing repo, defer to that project's established design conventions first.
 
 ## Design Thinking
 

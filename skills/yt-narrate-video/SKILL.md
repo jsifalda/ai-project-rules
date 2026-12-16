@@ -1,8 +1,8 @@
 ---
 name: yt-narrate-video
-description: "Turn a YouTube link (any genre, any URL form) into an interactive narrated web page in an editorial New Yorker or NYT-graphics style. Re-tells the video chapter by chapter with timestamp links, SVG illustrations, data-viz figures and a takeaway deck. Use when the user shares a YouTube link and asks to narrate it, make an artifact, page or explainer from it, or turn it into a scrollytelling piece. Do NOT use for a plain chat summary, a transcript-only request, video downloads, or slide decks."
+description: Turn a YouTube link into an interactive narrated editorial web page with chapters, timestamp links and figures. Use for narrate this video, make a page or artifact from a YouTube link. Do NOT use for a plain summary (use summarise-url).
 metadata:
-  version: "2.0"
+  version: "2.1"
 ---
 
 # YouTube Narrate Video

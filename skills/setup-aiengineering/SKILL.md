@@ -3,7 +3,7 @@ name: setup-aiengineering
 disable-model-invocation: true
 description: "Bootstrap AI-engineering practices in a repo, with agent policy blocks, DESIGN.md and the ADR, changelog and TODO setup skills. Use for set up ai engineering, /setup-aiengineering. Do NOT use for one sub-system (use its setup skill)."
 metadata:
-  version: "1.10"
+  version: "1.11"
 ---
 
 # Setup AI Engineering
@@ -579,6 +579,12 @@ when a turn ends, and an agentic reviewer on `git commit`) by running
 lens — that lens is on-demand and per-change, the plugin is automatic and machine-wide. Suggestion
 only; the user runs it.
 
+### Step 9c: Offer the AI-engineering audit (any host)
+
+Runs after Steps 9 and 9b, as the final closing line. Fires only on a working repo with source code, not an empty
+scaffold. End with a one-line suggestion: the user can run `/improve-aiengineering` to audit the
+repo for AI-agent readiness and get the top improvement tasks. Suggestion only; the user runs it.
+
 ## Rules
 
 - Keep the agent instructions file to directives and read-first pointers. Project knowledge goes to
@@ -591,7 +597,7 @@ only; the user runs it.
 - Never point a rule or gate at a file, doc, or section the repo does not have.
 - Guard every delegated or optional skill for availability, label each skip, and report each
   skill's outcome in Step 8.
-- Always run the Step 8b self-audit before the Step 9 and Step 9b closing offers.
+- Always run the Step 8b self-audit before the Step 9, Step 9b and Step 9c closing offers.
 - Treat the provenance note as skill provenance, not model attribution. A no-self-attribution rule
   never blocks it.
 - Never `@`-import `DESIGN.md` into the agent instructions file. Point at it through the `## Design`

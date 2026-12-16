@@ -2,7 +2,7 @@
 name: brainstorm
 description: Generate many distinct ideas for any problem, then shortlist the best. Use for brainstorm, ideas for, ideate, what could I do about X, explore options. Do NOT use to judge one idea (use council) or attack a plan (use grill-me).
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Brainstorm
@@ -28,7 +28,18 @@ metadata:
    - Score each idea on impact (1-5) and effort (1 = easy, 5 = hard).
    - Rank by high impact, then low effort.
    - Show the top 3 with one line each: what it is, why it might work, the riskiest assumption.
-4. Give one next step under 1 hour for the top idea.
+4. Critique and re-rank.
+   - Check that each top-3 idea is the kind of output the request asks for.
+   - Check timing against today's date, each deadline in the request, holidays and working days left.
+   - Raise the effort score of an idea that needs other people, an approval or design work.
+   - Move a point that applies to every idea out of the ranking. Fold it into step 5 as a rule, and show that rule as one line with the change lines.
+   - Check whether the audience splits into groups that one format serves badly.
+   - Name the gaps: missing numbers, sensitive details, and anything an idea needs that the input does not hold.
+   - Label each score an estimate unless a tool measured it.
+   - Re-rank. Show each change as one line: `❌` for a dropped idea or `⚠️` for a changed one, what failed → what changes. No change → say why in one line.
+   - An idea moves up into the top 3 → run the same checks on it, then re-rank again. Repeat until each top-3 idea passed the checks.
+   - Show the revised top 3 in the step 3 format.
+5. Give one next step under 1 hour for the top idea of the revised top 3. Apply and name each rule step 4 folded in.
 
 ## Rules
 

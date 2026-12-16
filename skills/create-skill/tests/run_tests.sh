@@ -38,5 +38,18 @@ longdesc d1025 1025; fail d1025
 python3 $V "$D/d520" 2>&1 >/dev/null | grep -q "Warning: description is 520 characters. Target is 500 or fewer." || { echo "FAIL d520 warns"; ok=1; }
 [ -z "$(python3 $V "$D/d500" 2>&1 >/dev/null)" ] || { echo "FAIL d500 no warning"; ok=1; }
 
+PY=$(command -v python3)
+mkdir -p "$D/noyaml" "$D/fakebin" "$D/emptybin"
+echo 'raise ModuleNotFoundError("No module named yaml")' > "$D/noyaml/yaml.py"
+printf '#!/bin/sh\necho "$QUICK_VALIDATE_UV_REEXEC $*" > "%s/uv-args"\n' "$D" > "$D/fakebin/uv"
+chmod +x "$D/fakebin/uv"
+PATH="$D/fakebin:$PATH" PYTHONPATH="$D/noyaml" "$PY" $V --require-version "$D/d500"
+grep -qx "1 run --quiet --no-project --with pyyaml python $(pwd)/$V --require-version $D/d500" "$D/uv-args" \
+  || { echo "FAIL no yaml re-execs under uv with guard set"; ok=1; }
+PATH="$D/emptybin" PYTHONPATH="$D/noyaml" "$PY" $V "$D/d500" 2>&1 | grep -q "Install uv" \
+  || { echo "FAIL no yaml and no uv gives install hint"; ok=1; }
+QUICK_VALIDATE_UV_REEXEC=1 PATH="$D/fakebin:$PATH" PYTHONPATH="$D/noyaml" "$PY" $V "$D/d500" 2>&1 | grep -q "still missing" \
+  || { echo "FAIL guard set stops a second re-exec"; ok=1; }
+
 [ $ok -eq 0 ] && echo "ALL TESTS PASS"
 exit $ok

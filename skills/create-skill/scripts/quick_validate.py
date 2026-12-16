@@ -6,8 +6,26 @@ Quick validation script for skills - minimal version
 import sys
 import os
 import re
-import yaml
+import shutil
 from pathlib import Path
+
+REEXEC_GUARD = "QUICK_VALIDATE_UV_REEXEC"
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    # Only a direct run may re-exec or exit. An importer such as package_skill.py gets the ImportError.
+    if __name__ != "__main__":
+        raise
+    uv = shutil.which("uv")
+    if uv and not os.environ.get(REEXEC_GUARD):
+        os.environ[REEXEC_GUARD] = "1"
+        os.execv(uv, [uv, "run", "--quiet", "--no-project", "--with", "pyyaml",
+                      "python", os.path.abspath(__file__), *sys.argv[1:]])
+    if os.environ.get(REEXEC_GUARD):
+        sys.exit(f"quick_validate: PyYAML is still missing for {sys.executable} after the uv re-exec.")
+    sys.exit(f"quick_validate: PyYAML is missing for {sys.executable}. "
+             "Install uv (https://docs.astral.sh/uv/), or PyYAML for that Python.")
 
 # Claude Code substitutes this form with the skill invocation arguments on load.
 # A single backslash escapes it, so `\$1` stays literal and is allowed.

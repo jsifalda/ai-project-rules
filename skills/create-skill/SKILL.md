@@ -3,7 +3,7 @@ name: create-skill
 description: Guide for creating a new skill or updating an existing one. Use for create a skill, new skill, update this skill. Do NOT use to write a rule file, a CLAUDE.md or a slash command, or to run an existing skill.
 license: Complete terms in LICENSE.txt
 metadata:
-  version: "1.8"
+  version: "1.9"
 ---
 
 # Create Skill
@@ -84,7 +84,7 @@ skill-name/
 
 Every SKILL.md consists of:
 
-- **Frontmatter** (YAML): Contains `name` and `description` fields. These are the only fields that Claude reads to determine when the skill gets used, thus it is very important to be clear and comprehensive in describing what the skill is, and when it should be used.
+- **Frontmatter** (YAML): Contains `name` and `description` fields. These are the only fields that Claude reads to determine when the skill gets used, thus it is very important to be clear and short in describing what the skill is, and when it should be used, since it loads in every session.
 - **Body** (Markdown): Instructions and guidance for using the skill. Only loaded AFTER the skill triggers (if at all).
 
 #### Bundled Resources (optional)
@@ -134,7 +134,7 @@ The skill should only contain the information needed for an AI agent to do the j
 
 Skills use tiered loading to manage context efficiently:
 
-1. **Metadata (name + description)** - Always in context (~100 words)
+1. **Metadata (name + description)** - Always in context (150-250 chars description)
 2. **SKILL.md body** - When skill triggers (<5k words)
 3. **Bundled resources** - As needed by Claude (Unlimited because scripts can be executed without reading into context window)
 
@@ -348,10 +348,10 @@ Write the YAML frontmatter with `name`, `description`, and `metadata.version` (s
 
 - `name`: The skill name
 - `description`: This is the primary triggering mechanism for your skill, and helps Claude understand when to use the skill. The description is in context on every request, so tuning it is often the highest-leverage change you can make to a skill — expect bigger wins from description rewrites than from body rewrites.
-  - Include both what the Skill does and specific triggers/contexts for when to use it.
-  - Include all "when to use" information here - Not in the body. The body is only loaded after triggering, so "When to Use This Skill" sections in the body are not helpful to Claude.
+  - Include both what the Skill does and specific triggers/contexts for when to use it, job and main trigger first.
+  - Keep every trigger that decides routing here, not in the body. The body loads only after triggering, so a trigger that lives only in the body never fires. Put examples, steps and edge cases in the body.
   - **Describe when the skill should NOT fire.** A description like *"Use for any document task"* hijacks unrelated requests. Spell out what's out of scope: *"Use when working with PDF files. Do NOT use for general document editing, spreadsheets, or plain text files."* Negative triggers are as important as positive ones.
-  - Example description for a `docx` skill: "Comprehensive document creation, editing, and analysis with support for tracked changes, comments, formatting preservation, and text extraction. Use when Claude needs to work with professional documents (.docx files) for (1) Creating new documents, (2) Modifying or editing content, (3) Working with tracked changes, (4) Adding comments, or any other document tasks. Do NOT use for plain text files, PDFs, or spreadsheets."
+  - Example description for a `docx` skill: "Create, edit and analyze .docx files, with tracked changes, comments and formatting. Use for Word documents, tracked changes or comments. Do NOT use for plain text, PDFs (use pdf) or spreadsheets."
 
 ###### Frontmatter pitfalls (silently work in Claude Code, fail in Copilot CLI)
 
@@ -361,7 +361,7 @@ Parser-strictness rules trip up long descriptions. Each passes Claude Code's len
    - Bad: `…via the slash command: runs end-to-end…`
    - Good: `…via the slash command — runs end-to-end…`
 
-2. **`description` ≤ 1024 characters.** Copilot CLI rejects longer descriptions outright (`Skill description must be at most 1024 characters`). Target ≤ 500 chars. Keep operational detail in the body; the description is for discovery only.
+2. **`description` ≤ 1024 characters.** Copilot CLI rejects longer descriptions outright (`Skill description must be at most 1024 characters`). Target 150 to 250 chars, 400 for a RESTRICTED-INVOCATION skill, per `rules/authoring.md`. Keep operational detail in the body; the description is for discovery only.
 
 **Always validate before committing:**
 

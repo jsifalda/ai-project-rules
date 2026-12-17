@@ -17,6 +17,13 @@ Changed functionality → update its tests. New functionality → write tests.
 - Fix every relevant finding at any severity. Reject the rest with a stated reason: wrong about the code, out of scope, contradicts a convention, or taste with no defect. Never queue a rejection for the user.
 - A relevant finding needing a broad refactor, new dependency or public-interface change → state the fix and ask first. A review never grows the change.
 - Never apply a finding that changes what a rule requires. Draft the wording, show it, ask.
+- A created or edited skill → also run the `claude-api` skill with `args: "prompt-audit"`. Scope it to that skill's folder, each file read whole.
+  - Pass the subcommand bare. It routes by an exact match, so name the scope in the request, not in `args`.
+  - Let it infer its target model, and state that assumption in the report. Never pin a model id.
+  - Expect it missing from the skills folder. Claude Code ships it inside the CLI, so invoke it and see.
+  - It sends no content to a third party, so it needs no egress check.
+  - Fix its factual findings. Its proposed diff is a draft. Never apply a finding that changes what the skill requires. Draft it, show it, ask.
+  - No `claude-api` skill on the agent → report `skipped (prompt-audit unavailable — no claude-api skill)`. Never hand-roll a substitute.
 - Present each finding and what you did with it.
 
 **Phase 4: End to end.** Before you report any task done, run its changed behavior once, end to end, as its user would.

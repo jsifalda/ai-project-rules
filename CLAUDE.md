@@ -221,7 +221,7 @@ CodeRabbit's severities, highest first: `critical`, `major`, `minor`. It may als
 ### When a lens cannot run
 
 - `cr` missing from `PATH`, `cr auth status` failing, or a review erroring out → label it `skipped (CodeRabbit unavailable — <reason>)` in the report, name the recovery that fits that reason (`cr auth login` answers an auth failure only — it does nothing for a missing binary or an erroring review, where the reported error is the recovery), and continue with the lenses that do run.
-- No `claude-api` skill on the agent — Copilot CLI, Gemini CLI, any consumer that does not provide it → label it `skipped (prompt-audit unavailable — no claude-api skill)` and continue. Do not hand-roll a substitute audit.
+- No `claude-api` skill on the agent — Copilot CLI, Gemini CLI, any consumer that does not provide it → report the prompt-audit skip as Phase 3 of `rules/verification.md` says, and continue.
 - Never skip silently. A skipped lens does not block the task from being reported done. A lens that did not fire is not a skip — say nothing about it.
 
 ### Report before done

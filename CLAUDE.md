@@ -80,16 +80,6 @@ Personal monorepo of AI-tool instructions: rules, skills, and slash commands use
 
 It binds every file here — a `SKILL.md`, a rule file, a `description`, a `README` row.
 
-## Writing Style
-
-All prose this repo produces uses **ASD-STE100 Simplified Technical English**. The commit subject
-line and the PR title are exempt and keep the conventional-commit format.
-
-`rules/general.md` under `# WRITING STYLE` holds the whole rule. Read it there. The
-conventional-commit format for a commit subject and a PR title, and its precedence over the
-style rules, live in `rules/git-ship.md`. Do not restate or re-scope either in this file — a
-second copy drifts.
-
 ## Restrictions
 
 - Never push to remote git unless user explicitly says to.

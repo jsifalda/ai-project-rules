@@ -75,14 +75,6 @@ Read the matching file before that work. Never preload.
 - Broad search of many files → `scout`. Needs web, MCP or a skill, or no `scout` → `Explore`.
 - Long output → save to a file, then `grep`, `head` or `tail` it. Re-run only after a fix. Read failures in full.
 
-# WRITING STYLE
-
-- All prose in ASD-STE100 Simplified Technical English. Project rules and skills can override it.
-- Exempt: code, structured config, and terse CLI output. Commit subjects and PR titles have their own format, in `rules/git-ship.md`.
-- Answer first: the result, then what needs the user (a decision, a failure, a risk). Routine success gets one line. Headings, bullets, tables.
-- Cut any sentence that does not change what the reader does. No recap, no restating the code.
-- Never drop a caveat, a step, or a number. Compress into clauses, not paragraphs.
-
 # IMPLEMENTATION VERIFICATION PROTOCOL
 
 - Changed code, config, a script, a test, a skill, a rule, a prompt, a workflow, a schedule or a service, even one line → read `rules/verification.md` and pass every phase that applies before you say done, fixed, shipped or works. No exception for a small, urgent or obvious change.

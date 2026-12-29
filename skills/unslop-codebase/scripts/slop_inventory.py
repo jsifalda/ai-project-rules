@@ -24,8 +24,10 @@ SECRET_GLOBS = (".env*", "*.env", "*.env.*", "*.tfvars", "*.pem", "*.key", "*.p1
                 "id_rsa*", "id_ecdsa*", "id_ed25519*", ".npmrc", ".netrc", ".pgpass",
                 ".pypirc", ".git-credentials", "serviceaccount*.json", "service-account*.json",
                 "credentials*", "secrets", "secrets.*", ".secrets*",
-                "*.tfstate*", "*.htpasswd", "*kubeconfig", ".dockercfg", ".yarnrc.yml", "*firebase-adminsdk*.json")
-SECRET_HINT = re.compile(r"secret|credential|passw|service.?account|(^|/)token\.|(^|/)\.docker/config\.json$", re.I)
+                "*.tfstate*", "*.htpasswd", "*kubeconfig", "*kubeconfig.y*ml", ".dockercfg", ".yarnrc.yml",
+                "*firebase-adminsdk*.json")
+SECRET_HINT = re.compile(r"secret|credential|passw|service.?account|(^|/)token\.", re.I)
+SECRET_PATHS = re.compile(r"(^|/)(\.docker/config\.json|\.kube/config)$", re.I)
 NEVER_SEARCHED = frozenset(("env-or-secret", "excluded", "symlink", "missing", "not-a-file", "unreadable"))
 DOC_SUFFIXES = (".md", ".mdx", ".rst", ".txt", ".adoc")
 DATA_SUFFIXES = (".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".xml", ".svg",
@@ -132,7 +134,7 @@ def classify(root, path, include, exclude):
         return "symlink", None
     if not os.path.exists(full):
         return "missing", None
-    if matches(posixpath.basename(path).lower(), SECRET_GLOBS):
+    if matches(posixpath.basename(path).lower(), SECRET_GLOBS) or SECRET_PATHS.search(path):
         return "env-or-secret", None
     if not os.path.isfile(full):
         return "not-a-file", None

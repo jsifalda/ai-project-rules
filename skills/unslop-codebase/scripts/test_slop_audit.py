@@ -127,8 +127,8 @@ class PlanTest(AuditCase):
 
     def test_secret_files_are_never_opened_even_when_included(self):
         self.write("a.py", source(1))
-        secrets = [".dockercfg", ".env.local", ".htpasswd", ".secrets", ".yarnrc.yml",
-                   "app-firebase-adminsdk-x.json", "credentials.py", "id_rsa", "kubeconfig", "prod.env",
+        secrets = [".docker/config.json", ".dockercfg", ".env.local", ".htpasswd", ".kube/config",
+                   ".secrets", ".yarnrc.yml", "app-firebase-adminsdk-x.json", "credentials.py", "id_rsa", "kubeconfig.yaml", "prod.env",
                    "secrets.py", "secrets.yaml", "server.key", "terraform.tfstate"]
         for path in secrets:
             self.write(path, "hidden\n")
@@ -137,7 +137,7 @@ class PlanTest(AuditCase):
         self.assertEqual(self.paths(), ["a.py"])
         self.assertEqual(self.load("inventory.json")["skipped"]["env-or-secret"], secrets)
         with open(self.spy_log, encoding="utf-8") as handle:
-            opened = {os.path.basename(line.strip()) for line in handle}
+            opened = {os.path.relpath(line.strip(), self.root) for line in handle}
         self.assertIn("a.py", opened)
         self.assertFalse(opened.intersection(secrets))
 

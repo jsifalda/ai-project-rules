@@ -7,7 +7,7 @@
 - Unread files → start the first line with `INCOMPLETE:`.
 - Bugs or test gaps that share `possible_duplicate_of` and have one cause → one entry. Count it once.
 - Slop claim and bug with one cause → name the bug in the removal group.
-- `merged_into` set → leave the claim out, because its lines count elsewhere.
+- `merged_into` set → leave the claim out, because its lines count elsewhere. Exception: `net_lines` is negative → name that edit in its `with` group, and add the number.
 - Removal group → claims with the same risk that one change can remove. Keep `with` partners in one group, at their highest risk.
 - Check that the group lines add up to `totals.net_lines`.
 - Status `tidy` → no line saved. Linked by `with` to a group → name that edit in the group, and add its `net_lines`, which can be negative. Else give the count only.

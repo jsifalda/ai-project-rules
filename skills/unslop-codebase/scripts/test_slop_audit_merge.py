@@ -176,6 +176,24 @@ class MergeTest(RunCase):
         self.assertEqual(claims["S1"]["merged_into"], "S2")
         self.assertEqual(report["totals"]["net_lines"], 5)
 
+    def test_merged_linked_claim_keeps_its_extra_replacement_cost(self):
+        linked = [slop("S2", 2, 2, replacement_lines=4, **{"with": ["S3"]}), slop("S3", 12, 14)]
+        verdicts = [verdict("S1"), verdict("S2"), verdict("S3")]
+        self.submit([slop("S1", 1, 10), *linked], verdicts)
+        report, claims = self.merge()
+        self.assertEqual((claims["S2"]["merged_into"], claims["S2"]["net_lines"]), ("S1", -4))
+        self.assertEqual(report["totals"]["net_lines"], 9)
+        self.submit([slop("S1", 1, 10, replacement_lines=4), *linked], verdicts)
+        self.assertEqual(self.merge()[0]["totals"]["net_lines"], 9)
+
+    def test_unlinked_tidy_claim_releases_its_lines(self):
+        self.submit([slop("S1", 1, 10), slop("S2", 6, 15, replacement_lines=8), slop("S3", 11, 15)],
+                    [verdict("S1", risk="high"), verdict("S2", risk="high"), verdict("S3")])
+        report, claims = self.merge()
+        self.assertEqual([claims[i]["net_lines"] for i in ("S1", "S2", "S3")], [10, 0, 5])
+        self.assertEqual(claims["S2"]["status"], "tidy")
+        self.assertEqual(report["totals"]["net_lines"], 15)
+
     def test_link_named_only_by_the_needed_claim_still_binds(self):
         self.submit([slop("S1", 1, 2), slop("S2", 3, 4, **{"with": ["S1"]})],
                     [verdict("S1"), verdict("S2", "needed")])
@@ -189,6 +207,11 @@ class MergeTest(RunCase):
         self.submit([])
         os.remove(os.path.join(self.out, "batches", "batch-001.json"))
         self.assertEqual(self.check("read").returncode, 2)
+
+    def test_batch_that_lost_a_file_is_reported(self):
+        self.submit([])
+        self.lines("batches/batch-001.json", [{"id": "batch-001", "entries": []}])
+        self.assert_problem("read", "batch-001 a.py: missing from the batch file")
 
     def test_verdict_can_correct_the_type(self):
         self.submit([slop("S1", 1, 4)], [verdict("S1", type="duplicate-test")])

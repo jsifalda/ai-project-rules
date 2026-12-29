@@ -143,7 +143,10 @@ def source_problems(run):
 
 
 def receipt_problems(run, receipts):
-    out = []
+    listed = {(batch["id"], entry["path"]) for batch in run["batches"] for entry in batch["entries"]}
+    out = [f"{batch_id} {path}: missing from the batch file"
+           for path, record in run["files"].items() for batch_id in record["batches"]
+           if (batch_id, path) not in listed]
     for batch in run["batches"]:
         for entry in batch["entries"]:
             if "start" in entry:

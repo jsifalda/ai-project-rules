@@ -80,12 +80,18 @@ def assign_lines(slop, partners):
                 taken_by[owner] = taken_by.get(owner, 0) + 1
         if not assigned:
             claim["merged_into"] = max(taken_by, key=taken_by.get)
+            if partners[claim["id"]]:
+                written_back = sum(slop[owner]["replacement_lines"] for owner in taken_by)
+                claim["net_lines"] = min(0, written_back - claim["replacement_lines"])
             continue
         claim["net_lines"] = assigned - claim["replacement_lines"]
         if claim["net_lines"] <= 0:
             claim["status"] = "tidy"
             if not partners[claim["id"]]:
                 claim["net_lines"] = 0
+                for line in range(claim["start"], claim["end"] + 1):
+                    if owners[claim["path"], line] == claim["id"]:
+                        del owners[claim["path"], line]
 
 
 def make_totals(slop, source_lines):

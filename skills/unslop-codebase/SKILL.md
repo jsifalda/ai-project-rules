@@ -2,7 +2,7 @@
 name: unslop-codebase
 description: Audit a whole repo or folder for AI slop, the junk code, tests and comments LLMs add, and report what can go. Use for /unslop-codebase, slop audit, find AI junk in this repo. Do NOT use to review one diff or to clean prose.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Unslop Codebase
@@ -82,6 +82,7 @@ python3 "<skill>/scripts/slop_audit.py" plan --root "<root>" --out "<run>"
 - Give every slop and bug claim to one skeptic that did not make it, with [references/skeptic-prompt.md](references/skeptic-prompt.md).
 - Plan one skeptic per about two batches of claims.
 - Give claims on the same file, or linked by `with`, to the same skeptic. Group with a script that prints only id, path and `with`.
+- Set `{RUN_TESTS}` to `yes` only when the user wrote the repo's code or said they trust it. Else, or unsure → `sandbox only`.
 - Then run the check with `--stage verdict`. Repair only the listed problems, in the file that holds them.
 - Two verdicts for one id → keep the one that saves the code.
 - Id still without a valid verdict after one repair → replace its invalid line with `uncertain`, risk `high`, evidence `no skeptic verdict`. Never write `removable` yourself.
@@ -90,14 +91,17 @@ python3 "<skill>/scripts/slop_audit.py" plan --root "<root>" --out "<run>"
 ## 6. Merge
 
 - Run `python3 "<skill>/scripts/slop_audit.py" merge --out "<run>"`. It counts each line once, prints the totals and writes `<run>/report.json`.
-- More than one skeptic made `removable` verdicts → start one agent with the `Limits` and `Scratch copy` parts of the skeptic brief. It applies every `removable` and `tidy` claim in `<run>/report.json` together, because that file holds the corrected ranges. It runs the tests and replies with the result before and after, and the ids that break a test.
+- More than one skeptic made `removable` verdicts → start one agent with the `Limits` and `Scratch copy` parts of the skeptic brief, `{RUN_TESTS}` filled as in step 5. It applies every `removable` and `tidy` claim in `<run>/report.json` together, because that file holds the corrected ranges. It runs the tests and replies with the result before and after, and the ids that break a test.
 - Tests red → set the verdict of each claim that breaks them to `uncertain`, then merge again. No run possible → say in the report that the removals were not tested together.
 
 ## 7. Confirm the folder is unchanged
 
-- Run the step 1 status command again into `<run>/status-after.txt`, and compare the two files. The script also compares the hashes of the source files.
-- Same output → write `git status and source files unchanged`. It cannot show a second edit to a skipped file that was already modified. Not a git repo → `source files unchanged`.
-- Difference → name the files in the report. Never restore them, because the user may have edited them.
+- Do this after the last agent has finished, because an agent can edit a file after the merge.
+- Run `python3 "<skill>/scripts/slop_audit.py" check --out "<run>" --stage verdict`. It compares the hashes of the source files.
+- Run the step 1 status command again into `<run>/status-after.txt`, and compare the two files. Not a git repo → skip this.
+- Write `source files unchanged` only when no check in this run, this one included, reported a changed or disappeared source file.
+- Same status output too → write `git status and source files unchanged`. It cannot show a second edit to a skipped file that was already modified.
+- Difference in the check or the status output → name the files in the report. Never restore them, because the user may have edited them.
 
 ## 8. Report
 

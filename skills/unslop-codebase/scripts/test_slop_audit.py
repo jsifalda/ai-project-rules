@@ -127,8 +127,9 @@ class PlanTest(AuditCase):
 
     def test_secret_files_are_never_opened_even_when_included(self):
         self.write("a.py", source(1))
-        secrets = [".env.local", ".secrets", "credentials.py", "id_rsa", "prod.env", "secrets.py",
-                   "secrets.yaml", "server.key"]
+        secrets = [".dockercfg", ".env.local", ".htpasswd", ".secrets", ".yarnrc.yml",
+                   "app-firebase-adminsdk-x.json", "credentials.py", "id_rsa", "kubeconfig", "prod.env",
+                   "secrets.py", "secrets.yaml", "server.key", "terraform.tfstate"]
         for path in secrets:
             self.write(path, "hidden\n")
         result = self.plan("--include", "*", prefix=("-c", OPEN_SPY, SCRIPT, self.spy_log))

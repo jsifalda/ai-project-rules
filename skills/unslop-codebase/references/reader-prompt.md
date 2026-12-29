@@ -32,7 +32,8 @@ You read one batch of a codebase in full and list the slop in it: code, tests an
 - Match on evidence, per the catalog. A `Not slop when` line that holds → no claim.
 - Zero findings is a valid result. Never fill a quota.
 - Search the rest of `{ROOT}` for callers before you call code unused.
-- Claim only lines in your batch. Exception: a line elsewhere that must go together with one of your claims.
+- Claim only lines in your batch. Exception: a line that must go together with one of your claims, in a file that `{RUN}/batches/*.json` lists.
+- A claim also needs an edit in any other file, such as a manifest, config or docs → describe that edit in the claim text, and make no claim on that file.
 - Link claims that are only safe together with `with`, on each of them. Example: a default and the test that pins it.
 - Two copies in your batch → claim only the extra one, and name the copy that stays. A copy outside your batch → write a helper line, no claim.
 - Lines in several places → one claim per range, linked with `with`.

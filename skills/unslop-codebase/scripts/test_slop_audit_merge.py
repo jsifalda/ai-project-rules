@@ -13,8 +13,8 @@ def slop(uid, start, end, path="a.py", replacement_lines=0, **extra):
             "end": end, "replacement_lines": replacement_lines, "claim": "c", **extra}
 
 
-def bug(uid, start, end):
-    return {"kind": "bug", "id": uid, "path": "a.py", "start": start, "end": end, "claim": "c"}
+def bug(uid, start, end, path="a.py"):
+    return {"kind": "bug", "id": uid, "path": path, "start": start, "end": end, "claim": "c"}
 
 
 def verdict(uid, value="removable", risk="low", **extra):
@@ -241,6 +241,21 @@ class MergeTest(RunCase):
                          {"confirmed": ["B1", "B2", "B3"], "uncertain": ["B5"], "test-gap": ["B4"]})
         self.assertEqual([b.get("possible_duplicate_of") for b in bugs["confirmed"]],
                          ["B1", "B1", None])
+
+    def test_equal_line_numbers_in_two_files_are_kept_apart(self):
+        self.write("b.py", source(20))
+        self.out += "-two"
+        self.assertEqual(self.plan().returncode, 0)
+        self.submit([slop("S1", 1, 5), slop("S2", 1, 5, path="b.py"),
+                     bug("B1", 8, 9), bug("B2", 8, 9, path="b.py")],
+                    [verdict("S1"), verdict("S2"),
+                     verdict("B1", "confirmed"), verdict("B2", "confirmed")],
+                    receipts=[RECEIPT, {**RECEIPT, "path": "b.py"}])
+        report, claims = self.merge()
+        self.assertEqual([claims[i]["net_lines"] for i in ("S1", "S2")], [5, 5])
+        self.assertEqual(report["totals"]["net_lines"], 10)
+        self.assertEqual([b.get("possible_duplicate_of") for b in report["bugs"]["confirmed"]],
+                         [None, None])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Skeptic brief
 
-Fill in the placeholders. `{REFRESH}` is the path of `catalog-refresh.md`, or `none`. `{REPO}` is the repo that holds `{ROOT}`, or `{ROOT}` itself. `{IDS}` is the list of claim ids. `{AGENT}` is a name for this agent, unique in the run.
+Fill in the placeholders. `{REFRESH}` is the path of `catalog-refresh.md`, or `none`. `{REPO}` is the repo that holds `{ROOT}`, or `{ROOT}` itself. `{IDS}` is the list of claim ids. `{AGENT}` is a name for this agent, unique in the run. `{RUN_TESTS}` is `yes` or `sandbox only`.
 
 ---
 
@@ -53,7 +53,7 @@ Judge claims linked by `with` as one removal.
 Make one only when a claim needs a run. This copies tracked and unignored files, without the env and secret files:
 
 ```bash
-python3 - "{ROOT}" "{RUN}" "{RUN}/scratch-{AGENT}" <<'PY'
+python3 -I - "{ROOT}" "{RUN}" "{RUN}/scratch-{AGENT}" <<'PY'
 import os, shutil, sys
 root, run, copy = sys.argv[1:]
 with open(os.path.join(run, "safe-files"), "rb") as handle:
@@ -66,9 +66,10 @@ for path in paths:
 PY
 ```
 
+- May repo code run, tests and tools included: `{RUN_TESTS}`. `sandbox only` → run it only in a sandbox that hides the real home folder and other processes, has no network, and can write only to your scratch copy. No such sandbox → run nothing, and decide from reading.
 - Run only offline unit tests. Never a deploy, a migration, or a suite that needs the network or credentials.
 - Read the test command and the test setup first. They name `{ROOT}` or write to another absolute path → run nothing, and decide from reading.
-- Run from the copy as `env -i PATH="$PATH" HOME="{RUN}/scratch-{AGENT}" PYTHONDONTWRITEBYTECODE=1 <test command>`, so the tests see no credentials.
+- Run from the copy as `env -i PATH="$PATH" HOME="{RUN}/scratch-{AGENT}" PYTHONDONTWRITEBYTECODE=1 <test command>`. This only clears environment variables. The tests can still read the real home folder and other processes.
 - Tests need installed dependencies → copy that folder into the copy. Never link it, because test tools write caches there.
 - `PATH` holds a folder inside `{ROOT}`, such as a virtualenv → take it out of `PATH`.
 - Before the first test run, print the path that one tested module loads from. It is outside the copy, for example through an editable install → run nothing, and decide from reading.
@@ -105,7 +106,7 @@ Risk of making the change:
 
 ## Write
 
-One JSON object per line, one line per id. All four fields are required for every verdict.
+One JSON object per line, one line per id. Every verdict needs `id`, `verdict`, `risk` and `evidence`.
 
 ```
 {"id":"<slop id>","verdict":"removable","risk":"low","evidence":"checks done, what each showed, file:line"}

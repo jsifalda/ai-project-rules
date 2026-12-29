@@ -368,8 +368,9 @@ done <<< "$SCAN"
 
 echo "branch=$CAND"
 echo "commit=$(git rev-parse --short HEAD)"
-# Read before the push, which moves the tracking ref. Phase 3b posts no comment for a push with nothing new.
-if [ "$(git rev-parse -q --verify "refs/remotes/origin/$CAND" || true)" = "$(git rev-parse HEAD)" ]; then echo "pushed=no"; else echo "pushed=yes"; fi
+# Phase 3b posts no comment for a push with nothing new. Ask the remote before the push:
+# a tracking ref can be stale, and a single-branch clone has none for this branch.
+if [ "$(git ls-remote origin "refs/heads/$CAND" | cut -f1)" = "$(git rev-parse HEAD)" ]; then echo "pushed=no"; else echo "pushed=yes"; fi
 git push -u origin "$CAND"
 ```
 
@@ -493,7 +494,7 @@ Run the block for the detected provider. Each one echoes the values Phase 4 repo
 
 **Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to the `started_on_default=` value the dirty-mode staging block in Phase 3a printed. That block tests the live branch against the default branch it was given, so a default branch the user supplied counts too. Committed mode prints no such line and is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
 
-**Verification.** Each block reads the whole body into `BODY` first, and aborts when it holds no `## Verification` section. An already-open PR/MR keeps its own body, so the block posts the section there as one comment, and only when `PUSHED=yes`. With `PUSHED=no` it prints a `WARN:` line instead. Set `PUSHED` to the `pushed=` value committed mode printed in Phase 3a. Dirty mode prints no such line and is always `yes`, because it always commits. The fork block works the value out itself. A failed comment prints a `WARN:` line and never fails the ship.
+**Verification.** Each block reads the whole body into `BODY` first, and aborts when it holds no `## Verification` section or an empty one. An already-open PR/MR keeps its own body, so the block posts the section there as one comment, and only when `PUSHED=yes`. With `PUSHED=no` it prints a `WARN:` line instead. Set `PUSHED` to the `pushed=` value committed mode printed in Phase 3a. Dirty mode prints no such line and is always `yes`, because it always commits. The fork block works the value out itself. A failed comment prints a `WARN:` line and never fails the ship.
 
 **Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
 
@@ -536,7 +537,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] || { echo "ABORT: PR body has no ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -674,7 +675,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] || { echo "ABORT: PR body has no ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -799,7 +800,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] || { echo "ABORT: PR body has no ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 # This path uploads no screenshots: a ref pushed to the fork would hold them, not the upstream.
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
@@ -825,7 +826,7 @@ LOGIN=$(gh api user -q .login) \
 
 # Create the fork in your account, add it as a separate remote "fork".
 gh repo fork --remote --remote-name fork --clone=false
-if [ "$(git rev-parse -q --verify "refs/remotes/fork/$BRANCH" || true)" = "$(git rev-parse HEAD)" ]; then PUSHED=no; else PUSHED=yes; fi
+if [ "$(git ls-remote fork "refs/heads/$BRANCH" | cut -f1)" = "$(git rev-parse HEAD)" ]; then PUSHED=no; else PUSHED=yes; fi
 git push -u fork "$BRANCH"
 
 # Target the upstream repo explicitly and set the head to your fork. Without
@@ -960,7 +961,7 @@ Nothing else. No trailing summary, no narrative paragraph.
 | Push denied — no write access (GitLab) | `no write access — fork fallback is GitHub-only` |
 | Push fails for any other reason | surface the git error and stop |
 | Existing **open** PR/MR for branch | return existing URL (not an error), with the verification of the new push as a comment |
-| PR body has no `## Verification` section | `PR body has no ## Verification section — add it, then re-run this block` |
+| PR body has no `## Verification` section, or an empty one | `PR body has no filled ## Verification section — add it, then re-run this block` |
 | Screenshot skipped, refused (public repo) or upload failed | `WARN: screenshots …` or the script's `screenshots refused: …` reason, and the PR/MR still opens (not an error) |
 | `git status` failed | `git status failed` |
 | No branch name derived | `no branch name derived` |

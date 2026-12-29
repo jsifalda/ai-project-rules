@@ -70,6 +70,9 @@ for SH in $SHELLS; do
   git update-ref -d refs/remotes/origin/feat/demo; git push -q origin :feat/demo 2>/dev/null
   block 'SCAN=$(git log' > "$T/push.sh"
   check "$SH committed push" "$(run "$T/push.sh")" 0; has "$SH first push says yes" "pushed=yes" "$T/log"
+  # A single-branch clone keeps no tracking ref for the branch
+  git config remote.origin.fetch +refs/heads/main:refs/remotes/origin/main
+  git update-ref -d refs/remotes/origin/feat/demo
   run "$T/push.sh" >/dev/null; has "$SH repeat push says no" "pushed=no" "$T/log"
 
   for KIND in github gitlab fork; do
@@ -99,7 +102,7 @@ for SH in $SHELLS; do
     has "$N failed comment still reports the url" "pr=https://" "$T/log"
     unset NOTE_FAIL
 
-    # The fork block reads its own tracking ref, which the run above left at HEAD.
+    # The fork block asks the fork itself, which the run above left at HEAD.
     check "$N nothing new" "$(run "$T/b-no.sh")" 0
     check "$N nothing new posts no comment" "$([ -e "$OUT/note" ] && echo note)" ""
     has "$N nothing new says so" "WARN: verification not posted" "$T/log"
@@ -118,8 +121,11 @@ for SH in $SHELLS; do
 
     grep -v '^## Verification$' "$T/b.sh" > "$T/b-miss.sh"
     check "$N missing section stops" "$(run "$T/b-miss.sh")" 1
-    has "$N missing section says why" "ABORT: PR body has no ## Verification section" "$T/log"
+    has "$N missing section says why" "ABORT: PR body has no filled ## Verification section" "$T/log"
     check "$N missing section opens nothing" "$([ -e "$OUT/body" ] && echo body)" ""
+    awk '/^BODY$/{skip=0} !skip{print} /^## Verification$/{skip=1; print "  "}' "$T/b.sh" > "$T/b-empty.sh"
+    check "$N empty section stops" "$(run "$T/b-empty.sh")" 1
+    check "$N empty section opens nothing" "$([ -e "$OUT/body" ] && echo body)" ""
   done
 done
 [ "$bad" = 0 ] && echo "all ok"

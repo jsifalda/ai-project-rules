@@ -2,7 +2,7 @@
 name: ship-pr
 description: RESTRICTED-INVOCATION skill, do NOT auto-trigger. Only entry points are the literal `/ship-pr`, the ship step of a skill that declares `ship-pr` as a dependency, or an instruction file, job brief or schedule prompt naming `/ship-pr`. Phrasing like ship this is an ANTI-TRIGGER, use ordinary commit and push tools and offer `/ship-pr`. Opens a self-assigned PR or MR.
 metadata:
-  version: "2.11"
+  version: "2.12"
 ---
 
 # Ship PR
@@ -224,7 +224,7 @@ Read the result like this:
 - `--- status ---` is the file inventory for Phase 2 and Phase 3a. Do not fetch it again.
 - `--- conventions ---` and `--- pr template ---` carry the repo's own rules. These files often
   state explicit branch, commit, and PR rules. Honor them when present — they beat every default below.
-- If a PR/MR template printed, the template **is** the body. Fill it in instead of the default `## Summary`.
+- If a PR/MR template printed, the template **is** the body. Fill it in instead of the default `## Summary`, then add `## Verification` below its last section.
 - `--- screenshots ---` lists, by absolute path, the UI screenshots a verification rule saved for this change in `$(git rev-parse --git-path ui-screenshots)/`. It prints only when that directory holds a png, jpg, jpeg, gif or webp file at its top level. The `shipped/` and `stale/` subfolders are ignored. When it printed, Phase 3b uploads those images and appends a `## Screenshots` section to the body of a new PR/MR (the fork fallback and an already-open PR/MR skip it with a `WARN:` line), and Phase 4 reports how many it embedded. When it did not print, Phase 3b and Phase 4 skip every screenshot step: no `screenshots=` line and no report line.
 
 Infer style from the log and branch sections. Look for these patterns:
@@ -247,8 +247,10 @@ First answer one question:
 ```
 Who authored the working-tree changes?
   mode=committed           -> the commits are the message. Read
-                              no diff. A PR template from Phase 1
-                              still shapes the body.
+                              no diff, except the one --stat call
+                              the ## Verification rules name. A PR
+                              template from Phase 1 still shapes
+                              the body.
 
   I did, in this session   -> write the message from what you did.
                               NO diff read at all. The Phase 1 porcelain
@@ -268,7 +270,7 @@ In committed mode the commits already carry the message, so derive the PR from t
 new one. A single commit — the PR title is its subject and the `## Summary` bullets are its body
 verbatim, the repo convention for a single-commit PR. Several commits — the title takes the
 dominant type and scope, and 1-3 bullets cover them together. The branch name is the current
-branch, never derived.
+branch, never derived. `## Verification` never comes from the commits.
 
 The reason: in most `/ship-pr` runs you just made the changes. You know the type, the scope, and the why better than any diff reader. To re-read the diff is to re-derive what is already in context, and it costs a large block of tokens.
 
@@ -284,18 +286,43 @@ Decide:
 - **Branch name** — matches detected convention; topic portion ≤50 chars, kebab-case. Example: `feat/parse-multipart-upload`, `jsmith/fix-login-redirect`
 - **Commit body** — read `## Commit body` in `rules/git-ship.md` at the root of the repo that holds this skill, and follow it. Cannot read it → write bullets of what was done, why, and `New dependency: <name>` for each one added. Skip the body for a typo or reformat. On a single-commit MR/PR the body becomes the description verbatim — keep it clean.
 - **PR title** — same as the commit subject for single-commit PRs.
-- **PR body** — a `## Summary` section:
+- **PR body** — a `## Summary` section, then a `## Verification` section:
 
   ```markdown
   ## Summary
   - <1–3 bullets covering what and why>
+
+  ## Verification
+
+  **Verified**
+  - <command or action> → <observed result>
+
+  **Not verified**
+  - <behavior or gate> → <why>
   ```
 
   Add a `## Test plan` section ONLY if the user explicitly asks for one. Not by default.
 
-  Never write a `## Screenshots` section yourself. When Phase 1 printed `--- screenshots ---`, the Phase 3b block appends it as the last section, after every section of a repo template, with only the images that uploaded. Write the rest of the body as usual. No screenshots → no section.
+  Rules for `## Verification`:
 
-  The diff changes a rendered UI file (`tsx`, `jsx`, `vue`, `svelte`, `astro`, `css`, `scss`, `html`, not a test or a story file) and Phase 1 printed no `--- screenshots ---` → write one line `Screenshots: n/a (<reason>)` in the body, after the other sections. This line and the `## Screenshots` section never both appear.
+  - Write it in every PR/MR, both modes, with or without a repo template. Put it last, after every template section. Only the `## Screenshots` section goes below it.
+  - Under `**Verified**`, list each step taken to check the change, one bullet per step: builds, tests, lint, reviews, end-to-end runs, manual and browser checks.
+  - Give the real command or action and the result you observed. A step that failed and led to a fix gets a bullet with both.
+  - List only a step whose result is in this session or in a subagent's report. Add `(subagent report)` to the second kind. Never infer a step from the diff, a CI file or a commit message.
+  - Under `**Not verified**`, list each changed behavior or project gate with no passing check, and why: no access, unsafe to run, tool missing, not run.
+  - You did not author the change → take the changed behaviors from the commit messages, `git diff --stat --merge-base "origin/<default-branch>"` and the untracked files (`??`) in `--- status ---`, and list each one with no result on record here.
+  - Count as a gate each check the repo's instruction files or your own rules require for this change, a skipped code review included. Do not know them → read those files first.
+  - A check that ran before the last edit to what it covers goes under `**Not verified**`, unless you run it again first.
+  - No step on record → write `- None, no check ran in this session` under `**Verified**`.
+  - Write `- None` under `**Not verified**` only when a check passed for every changed behavior and project gate.
+  - A template already has a `## Verification` heading → move that section to the end and fill it. Never write the heading twice.
+  - Fill a template's own testing section or checklist too, from the same facts. Never tick a box for a step that did not run.
+  - Never write a secret, a home path, a host name or customer data in a step. Use a placeholder.
+  - Never put this section in the commit body.
+
+  Never write a `## Screenshots` section yourself. When Phase 1 printed `--- screenshots ---`, the Phase 3b block appends it as the last section, after `## Verification`, with only the images that uploaded. Write the rest of the body as usual. No screenshots → no section.
+
+  The diff changes a rendered UI file (`tsx`, `jsx`, `vue`, `svelte`, `astro`, `css`, `scss`, `html`, not a test or a story file) and Phase 1 printed no `--- screenshots ---` → write one line `Screenshots: n/a (<reason>)` in the body, directly above `## Verification`. This line and the `## Screenshots` section never both appear.
 
   A tool saved an image elsewhere (for example a shared browser output folder) → copy it into `$(git rev-parse --git-path ui-screenshots)/` before Phase 1, so Phase 1 lists it.
 
@@ -343,6 +370,9 @@ done <<< "$SCAN"
 
 echo "branch=$CAND"
 echo "commit=$(git rev-parse --short HEAD)"
+# Phase 3b posts no comment for a push with nothing new. Ask the remote before the push:
+# a tracking ref can be stale, and a single-branch clone has none for this branch.
+if [ "$(git ls-remote origin "refs/heads/$CAND" | cut -f1)" = "$(git rev-parse HEAD)" ]; then echo "pushed=no"; else echo "pushed=yes"; fi
 git push -u origin "$CAND"
 ```
 
@@ -466,6 +496,8 @@ Run the block for the detected provider. Each one echoes the values Phase 4 repo
 
 **Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to the `started_on_default=` value the dirty-mode staging block in Phase 3a printed. That block tests the live branch against the default branch it was given, so a default branch the user supplied counts too. Committed mode prints no such line and is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
 
+**Verification.** Each block reads the whole body into `BODY` first, and aborts when it holds no `## Verification` section, an empty one, or one with an unfilled `- ...` bullet. An already-open PR/MR keeps its own body, so the block posts the section there as one comment, and only when `PUSHED=yes`. With `PUSHED=no` it prints a `WARN:` line instead. Set `PUSHED` to the `pushed=` value committed mode printed in Phase 3a. Dirty mode prints no such line and is always `yes`, because it always commits. The fork block works the value out itself. A failed comment prints a `WARN:` line and never fails the ship.
+
 **Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
 
 - No image in the directory → the step does nothing and prints nothing. It makes no network call.
@@ -475,7 +507,7 @@ Run the block for the detected provider. Each one echoes the values Phase 4 repo
 - The script refuses a public repo, or one whose visibility it cannot read, with exit 3 and a one-line reason on stderr. The PR/MR then opens without the section. Fill `SHOT_FLAGS` with `--public-ok` only when the user or a project rule says the images show fixture data and may be public. Each screenshot on a public repo is public and permanent.
 - GitHub: the script writes the images as blobs, builds an orphan commit that holds only them (`git hash-object -w`, `git mktree`, `git commit-tree`), and pushes it to `refs/ui-screenshots/<branch>/<sha>` on `origin`. The index, the working tree and the PR branch never change. That ref is not a branch, and the sha in its name makes it new on every run, so the push never needs `--force`. Each link is `https://<host>/<owner>/<repo>/blob/<sha>/<file>?raw=true`. Screenshot refs stay on `origin` and the skill never deletes them.
 - GitLab: the script uploads each image with `glab api --method POST projects/:id/uploads --form "file=@<path>"` and embeds the `markdown` field of the reply. `--form` sends a multipart upload. `-F` would send the file as a text field, which the endpoint rejects with HTTP 400. An older glab without `--form` fails that upload with a `WARN:` line.
-- The section goes last in the body, after every repo-template section.
+- The section goes last in the body, after `## Verification`.
 - An already-open PR/MR keeps its own body. When the directory holds an image, the block first looks for an open PR/MR for the branch (`gh pr list`, `glab mr list`). When it finds one, it uploads and pushes nothing and prints one `WARN:` line. A PR/MR that opens after that check, or one a glab without `mr list -F json` cannot list, gets the same `WARN:` line after the create. Its images are then already uploaded or pushed, but no body links them.
 - After the URL is known, the block moves each embedded image to `ui-screenshots/shipped/<pr-or-mr-number>/`, so the next ship does not embed it again. Skipped and failed images stay in place.
 - The block echoes `screenshots=<n embedded>` only when the directory held an image.
@@ -489,6 +521,25 @@ DEFAULT_BRANCH="<default-branch>"
 ORIGIN_SLUG="<origin-slug>"   # from Phase 1 `origin_slug=`
 BRANCH=$(git rev-parse --abbrev-ref HEAD)   # read, never pasted: a branch name can hold $(...)
 SHOT_SH="<this skill's base directory>/scripts/pr-screenshots.sh"   # resolve it as log-papercut does
+PUSHED="<yes|no>"   # the pushed= value 3a printed; yes in dirty mode
+BODY=$(cat <<'BODY'
+## Summary
+- ...
+
+## Verification
+
+**Verified**
+- ...
+
+**Not verified**
+- ...
+BODY
+)
+# The last match wins, so an earlier copy of the heading cannot widen the section.
+# The added newline lets the heading match on the first line too, as with an empty template.
+VERIFICATION=$'\n'$BODY
+VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -528,11 +579,7 @@ if ! PR_URL=$(gh pr create \
   --repo "$ORIGIN_SLUG" \
   --base "$DEFAULT_BRANCH" \
   --title "<title>" \
-  --body "$(cat <<'BODY'
-## Summary
-- ...
-BODY
-)${SHOT_SECTION}"); then
+  --body "${BODY}${SHOT_SECTION}"); then
   # An OPEN PR for this branch may already exist — return that URL instead of an error.
   # List with --state open. A CLOSED or MERGED PR for this branch would report a stale
   # URL as if the ship had succeeded. `gh pr view --repo <slug>` needs a PR argument and
@@ -544,6 +591,12 @@ BODY
   [ -n "$PR_URL" ] || { echo "ABORT: branch pushed; PR not created — run: gh pr create --repo \"$ORIGIN_SLUG\" --base \"$DEFAULT_BRANCH\""; exit 1; }
   if [ "$SHOT_N" -gt 0 ]; then
     echo "WARN: screenshots not added — the PR was already open and keeps its own body"; SHOT_N=0; SHOT_OK=()
+  fi
+  if [ "$PUSHED" != yes ]; then
+    echo "WARN: verification not posted — the PR was already open and this push carried no new commit"
+  elif ! NOTE_ERR=$(gh pr comment "$PR_URL" --body "## Verification of $(git rev-parse --short HEAD)
+$VERIFICATION" 2>&1 >/dev/null); then
+    echo "WARN: verification comment failed — $NOTE_ERR"
   fi
 fi
 
@@ -606,6 +659,25 @@ set -e
 DEFAULT_BRANCH="<default-branch>"
 BRANCH=$(git rev-parse --abbrev-ref HEAD)   # read, never pasted: a branch name can hold $(...)
 SHOT_SH="<this skill's base directory>/scripts/pr-screenshots.sh"   # same script as the GitHub block
+PUSHED="<yes|no>"   # the pushed= value 3a printed; yes in dirty mode
+BODY=$(cat <<'BODY'
+## Summary
+- ...
+
+## Verification
+
+**Verified**
+- ...
+
+**Not verified**
+- ...
+BODY
+)
+# The last match wins, so an earlier copy of the heading cannot widen the section.
+# The added newline lets the heading match on the first line too, as with an empty template.
+VERIFICATION=$'\n'$BODY
+VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -641,11 +713,7 @@ MR_CREATED=1
 glab mr create \
   --target-branch "$DEFAULT_BRANCH" \
   --title "<title>" \
-  --description "$(cat <<'BODY'
-## Summary
-- ...
-BODY
-)${SHOT_SECTION}" \
+  --description "${BODY}${SHOT_SECTION}" \
   --fill=false || MR_CREATED=0   # an MR may already exist — the read-back below settles it
 
 # self-assign target (best-effort). `.username // empty` yields "" on any lookup failure
@@ -662,9 +730,19 @@ MR_JSON=$(glab mr view -F json 2>/dev/null || true)
 # input, which under set -e would kill the block AFTER the MR was created, with no
 # ABORT line and no recovery command.
 MR_URL=$(printf '%s' "$MR_JSON" | jq -r '.web_url // empty' 2>/dev/null || true)
+# glab also resolves a closed or merged MR for the branch. After a failed create, only an open one counts.
+MR_STATE=$(printf '%s' "$MR_JSON" | jq -r '.state // empty' 2>/dev/null || true)
+[ "$MR_CREATED" = 1 ] || [ "$MR_STATE" = opened ] || MR_URL=""
+MR_IID=$(printf '%s' "$MR_JSON" | jq -r '.iid // empty' 2>/dev/null || true)
 [ -n "$MR_URL" ] || { echo "ABORT: branch pushed; MR not created — run: glab mr create --target-branch \"$DEFAULT_BRANCH\" --fill=false"; exit 1; }
 if [ "$MR_CREATED" = 0 ] && [ "$SHOT_N" -gt 0 ]; then
   echo "WARN: screenshots not added — the MR was already open and keeps its own description"; SHOT_N=0; SHOT_OK=()
+fi
+if [ "$MR_CREATED" = 0 ] && [ "$PUSHED" != yes ]; then
+  echo "WARN: verification not posted — the MR was already open and this push carried no new commit"
+elif [ "$MR_CREATED" = 0 ] && ! NOTE_ERR=$(glab mr note "$MR_IID" -m "## Verification of $(git rev-parse --short HEAD)
+$VERIFICATION" 2>&1 >/dev/null); then
+  echo "WARN: verification comment failed — $NOTE_ERR"
 fi
 # `.assignees[]?` — the `?` matters. On an MR with no assignees the field is null, and a
 # bare `.assignees[]` exits 5 ("Cannot iterate over null"), which under `set -e` would kill
@@ -673,7 +751,6 @@ GLAB_ASSIGNEES=$(printf '%s' "$MR_JSON" | jq -r '[.assignees[]?.username] | join
 
 # Failed and skipped images stay in place. `command` skips a user alias such as mv -i.
 if [ "$SHOT_N" -gt 0 ]; then
-  MR_IID=$(printf '%s' "$MR_JSON" | jq -r '.iid // empty' 2>/dev/null || true)
   SHOT_DEST="$SHOT_DIR/shipped/$MR_IID"
   if [ -z "$MR_IID" ]; then
     echo "WARN: screenshots embedded but not moved — could not read the MR number"
@@ -711,6 +788,24 @@ setopt NULL_GLOB 2>/dev/null || :   # zsh aborts the block on an unmatched glob,
 set -e
 DEFAULT_BRANCH="<default-branch>"
 BRANCH="<branch-from-3a>"   # 3a echoed `branch=` before the push, so this value is known
+BODY=$(cat <<'BODY'
+## Summary
+- ...
+
+## Verification
+
+**Verified**
+- ...
+
+**Not verified**
+- ...
+BODY
+)
+# The last match wins, so an earlier copy of the heading cannot widen the section.
+# The added newline lets the heading match on the first line too, as with an empty template.
+VERIFICATION=$'\n'$BODY
+VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 # This path uploads no screenshots: a ref pushed to the fork would hold them, not the upstream.
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
@@ -736,6 +831,7 @@ LOGIN=$(gh api user -q .login) \
 
 # Create the fork in your account, add it as a separate remote "fork".
 gh repo fork --remote --remote-name fork --clone=false
+if [ "$(git ls-remote fork "refs/heads/$BRANCH" | cut -f1)" = "$(git rev-parse HEAD)" ]; then PUSHED=no; else PUSHED=yes; fi
 git push -u fork "$BRANCH"
 
 # Target the upstream repo explicitly and set the head to your fork. Without
@@ -747,17 +843,19 @@ if ! PR_URL=$(gh pr create \
   --base "$DEFAULT_BRANCH" \
   --head "$LOGIN:$BRANCH" \
   --title "<title>" \
-  --body "$(cat <<'BODY'
-## Summary
-- ...
-BODY
-)"); then
+  --body "$BODY"); then
   # `gh pr view --repo <slug>` REQUIRES a PR argument and always fails without one
   # ("argument required when using the --repo flag"), so look the open PR up with
-  # `gh pr list`, which filters cross-repo by head.
-  PR_URL=$(gh pr list --repo "$ORIGIN_SLUG" --head "$LOGIN:$BRANCH" --state open \
-             --json url -q '.[0].url' 2>/dev/null || true)
+  # `gh pr list`. Its --head takes a bare branch name, never `owner:branch`, so filter the owner in jq.
+  PR_URL=$(gh pr list --repo "$ORIGIN_SLUG" --head "$BRANCH" --base "$DEFAULT_BRANCH" --state open \
+             --json url,headRepositoryOwner -q "map(select(.headRepositoryOwner.login==\"$LOGIN\"))[0].url" 2>/dev/null || true)
   [ -n "$PR_URL" ] || { echo "ABORT: branch pushed to fork; PR not created — run: gh pr create --repo \"$ORIGIN_SLUG\" --base \"$DEFAULT_BRANCH\" --head \"$LOGIN:$BRANCH\""; exit 1; }
+  if [ "$PUSHED" != yes ]; then
+    echo "WARN: verification not posted — the PR was already open and this push carried no new commit"
+  elif ! NOTE_ERR=$(gh pr comment "$PR_URL" --body "## Verification of $(git rev-parse --short HEAD)
+$VERIFICATION" 2>&1 >/dev/null); then
+    echo "WARN: verification comment failed — $NOTE_ERR"
+  fi
 fi
 
 # best-effort self-assign over REST, same as the origin path. You often lack assign
@@ -867,7 +965,8 @@ Nothing else. No trailing summary, no narrative paragraph.
 | Push denied — no write access (GitHub) | fork upstream, push to `fork`, open cross-repo PR (not an error) |
 | Push denied — no write access (GitLab) | `no write access — fork fallback is GitHub-only` |
 | Push fails for any other reason | surface the git error and stop |
-| Existing **open** PR/MR for branch | return existing URL (not an error) |
+| Existing **open** PR/MR for branch | return existing URL (not an error), with the verification of the new push as a comment |
+| PR body has no `## Verification` section, an empty one, or one with an unfilled `- ...` bullet | `PR body has no filled ## Verification section — add it, then re-run this block` |
 | Screenshot skipped, refused (public repo) or upload failed | `WARN: screenshots …` or the script's `screenshots refused: …` reason, and the PR/MR still opens (not an error) |
 | `git status` failed | `git status failed` |
 | No branch name derived | `no branch name derived` |

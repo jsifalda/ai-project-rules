@@ -247,8 +247,10 @@ First answer one question:
 ```
 Who authored the working-tree changes?
   mode=committed           -> the commits are the message. Read
-                              no diff. A PR template from Phase 1
-                              still shapes the body.
+                              no diff, except the one --stat call
+                              the ## Verification rules name. A PR
+                              template from Phase 1 still shapes
+                              the body.
 
   I did, in this session   -> write the message from what you did.
                               NO diff read at all. The Phase 1 porcelain
@@ -308,7 +310,7 @@ Decide:
   - Give the real command or action and the result you observed. A step that failed and led to a fix gets a bullet with both.
   - List only a step whose result is in this session or in a subagent's report. Add `(subagent report)` to the second kind. Never infer a step from the diff, a CI file or a commit message.
   - Under `**Not verified**`, list each changed behavior or project gate with no passing check, and why: no access, unsafe to run, tool missing, not run.
-  - You did not author the change → take the changed behaviors from the commit messages and `git diff --stat "origin/<default-branch>"`, and list each one with no result on record here.
+  - You did not author the change → take the changed behaviors from the commit messages, `git diff --stat --merge-base "origin/<default-branch>"` and the untracked files (`??`) in `--- status ---`, and list each one with no result on record here.
   - Count as a gate each check the repo's instruction files or your own rules require for this change, a skipped code review included. Do not know them → read those files first.
   - A check that ran before the last edit to what it covers goes under `**Not verified**`, unless you run it again first.
   - No step on record → write `- None, no check ran in this session` under `**Verified**`.
@@ -494,7 +496,7 @@ Run the block for the detected provider. Each one echoes the values Phase 4 repo
 
 **Return to the default branch.** Each block ends by checking out the default branch again when this run cut the PR branch from it, so a long-lived checkout never stays parked on an unmerged PR branch. Set `STARTED_ON_DEFAULT` to the `started_on_default=` value the dirty-mode staging block in Phase 3a printed. That block tests the live branch against the default branch it was given, so a default branch the user supplied counts too. Committed mode prints no such line and is always `no`, because Phase 1 aborts on the default branch. A run that started on a feature branch stays there, because its caller works on that branch next (a stacked PR, a follow-up fix to an open PR). The switch is best-effort: when the default branch is checked out in another worktree it stays and says why, and a failed checkout prints a `WARN:` line. It never fails the ship, never fetches or pulls, and runs only after the PR/MR URL is known. Uncommitted files the secret filter left out carry over with the checkout.
 
-**Verification.** Each block reads the whole body into `BODY` first, and aborts when it holds no `## Verification` section or an empty one. An already-open PR/MR keeps its own body, so the block posts the section there as one comment, and only when `PUSHED=yes`. With `PUSHED=no` it prints a `WARN:` line instead. Set `PUSHED` to the `pushed=` value committed mode printed in Phase 3a. Dirty mode prints no such line and is always `yes`, because it always commits. The fork block works the value out itself. A failed comment prints a `WARN:` line and never fails the ship.
+**Verification.** Each block reads the whole body into `BODY` first, and aborts when it holds no `## Verification` section, an empty one, or one with an unfilled `- ...` bullet. An already-open PR/MR keeps its own body, so the block posts the section there as one comment, and only when `PUSHED=yes`. With `PUSHED=no` it prints a `WARN:` line instead. Set `PUSHED` to the `pushed=` value committed mode printed in Phase 3a. Dirty mode prints no such line and is always `yes`, because it always commits. The fork block works the value out itself. A failed comment prints a `WARN:` line and never fails the ship.
 
 **Screenshots.** Each block also embeds the images Phase 1 listed under `--- screenshots ---`, inside the same call, before the create. Like self-assignment, this step is best-effort: any failure prints a `WARN: screenshots …` line with its error, and the PR/MR still opens, without the section or with only the images that uploaded. Never abort the ship over a screenshot.
 
@@ -537,7 +539,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -675,7 +677,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
 case "$SHOT_DIR" in /*) ;; *) SHOT_DIR="$PWD/$SHOT_DIR" ;; esac
@@ -728,13 +730,17 @@ MR_JSON=$(glab mr view -F json 2>/dev/null || true)
 # input, which under set -e would kill the block AFTER the MR was created, with no
 # ABORT line and no recovery command.
 MR_URL=$(printf '%s' "$MR_JSON" | jq -r '.web_url // empty' 2>/dev/null || true)
+# glab also resolves a closed or merged MR for the branch. After a failed create, only an open one counts.
+MR_STATE=$(printf '%s' "$MR_JSON" | jq -r '.state // empty' 2>/dev/null || true)
+[ "$MR_CREATED" = 1 ] || [ "$MR_STATE" = opened ] || MR_URL=""
+MR_IID=$(printf '%s' "$MR_JSON" | jq -r '.iid // empty' 2>/dev/null || true)
 [ -n "$MR_URL" ] || { echo "ABORT: branch pushed; MR not created — run: glab mr create --target-branch \"$DEFAULT_BRANCH\" --fill=false"; exit 1; }
 if [ "$MR_CREATED" = 0 ] && [ "$SHOT_N" -gt 0 ]; then
   echo "WARN: screenshots not added — the MR was already open and keeps its own description"; SHOT_N=0; SHOT_OK=()
 fi
 if [ "$MR_CREATED" = 0 ] && [ "$PUSHED" != yes ]; then
   echo "WARN: verification not posted — the MR was already open and this push carried no new commit"
-elif [ "$MR_CREATED" = 0 ] && ! NOTE_ERR=$(glab mr note -m "## Verification of $(git rev-parse --short HEAD)
+elif [ "$MR_CREATED" = 0 ] && ! NOTE_ERR=$(glab mr note "$MR_IID" -m "## Verification of $(git rev-parse --short HEAD)
 $VERIFICATION" 2>&1 >/dev/null); then
   echo "WARN: verification comment failed — $NOTE_ERR"
 fi
@@ -745,7 +751,6 @@ GLAB_ASSIGNEES=$(printf '%s' "$MR_JSON" | jq -r '[.assignees[]?.username] | join
 
 # Failed and skipped images stay in place. `command` skips a user alias such as mv -i.
 if [ "$SHOT_N" -gt 0 ]; then
-  MR_IID=$(printf '%s' "$MR_JSON" | jq -r '.iid // empty' 2>/dev/null || true)
   SHOT_DEST="$SHOT_DIR/shipped/$MR_IID"
   if [ -z "$MR_IID" ]; then
     echo "WARN: screenshots embedded but not moved — could not read the MR number"
@@ -800,7 +805,7 @@ BODY
 # The added newline lets the heading match on the first line too, as with an empty template.
 VERIFICATION=$'\n'$BODY
 VERIFICATION=${VERIFICATION##*$'\n## Verification\n'}
-[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
+[ "$VERIFICATION" != $'\n'"$BODY" ] && [ -n "$(printf '%s' "$VERIFICATION" | tr -d '[:space:]')" ] && ! printf '%s\n' "$VERIFICATION" | grep -qxF -- '- ...' || { echo "ABORT: PR body has no filled ## Verification section — add it, then re-run this block"; exit 1; }
 
 # This path uploads no screenshots: a ref pushed to the fork would hold them, not the upstream.
 SHOT_DIR=$(git rev-parse --git-path ui-screenshots)
@@ -961,7 +966,7 @@ Nothing else. No trailing summary, no narrative paragraph.
 | Push denied — no write access (GitLab) | `no write access — fork fallback is GitHub-only` |
 | Push fails for any other reason | surface the git error and stop |
 | Existing **open** PR/MR for branch | return existing URL (not an error), with the verification of the new push as a comment |
-| PR body has no `## Verification` section, or an empty one | `PR body has no filled ## Verification section — add it, then re-run this block` |
+| PR body has no `## Verification` section, an empty one, or one with an unfilled `- ...` bullet | `PR body has no filled ## Verification section — add it, then re-run this block` |
 | Screenshot skipped, refused (public repo) or upload failed | `WARN: screenshots …` or the script's `screenshots refused: …` reason, and the PR/MR still opens (not an error) |
 | `git status` failed | `git status failed` |
 | No branch name derived | `no branch name derived` |

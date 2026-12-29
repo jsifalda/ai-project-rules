@@ -51,7 +51,7 @@
 
 - Use the commit body verbatim as the description of a single-commit PR or MR.
 - Write that body under a `## Summary` heading so it transfers as-is.
-- Add nothing else, except the `/ship-pr` screenshots section or line. No test plan, no checklist, unless asked.
+- Add nothing else, except the `/ship-pr` `## Verification` section and its screenshots section or line. No test plan, no checklist, unless asked.
 
 ## Worktrees (`.claude/worktrees/*`)
 
